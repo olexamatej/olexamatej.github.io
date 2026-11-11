@@ -96,6 +96,15 @@ const experience = [
 
 const upcomingSpeaking = [
   {
+    name: 'ML Prague',
+    type: 'Workshop',
+    detail: '3–5 May 2027 · Prague',
+    href: 'https://www.mlprague.com/',
+  },
+];
+
+const speaking = [
+  {
     name: 'MAIDAY',
     type: 'Workshop',
     detail: '4–5 November 2026 · Brno',
@@ -107,21 +116,18 @@ const upcomingSpeaking = [
     detail: '6 November 2026 · Brno',
     href: 'https://cybercamp.ai/',
   },
-  {
-    name: 'ML Prague',
-    type: 'Workshop',
-    detail: '3–5 May 2027 · Prague',
-    href: 'https://www.mlprague.com/',
-  },
-];
-
-const speaking = [
   { name: 'SantaCrypt', type: 'Security conference' },
   { name: 'Brno AI Meetup', type: 'AI meetup' },
   { name: 'DevConf.cz', type: 'Developer conference' },
 ];
 
 const hackathons = [
+  {
+    name: 'Qminers',
+    result: '5th / 61',
+    detail: 'Algorithmic trading & quant hackathon',
+    href: 'https://arena.qminers.com/',
+  },
   {
     name: 'Rakathon',
     result: '2nd place in category',
