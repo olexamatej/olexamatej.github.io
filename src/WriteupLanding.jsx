@@ -11,6 +11,15 @@ import { PageIntro, SiteFooter, SiteHeader } from './SiteChrome';
 
 const ARTICLES = [
   {
+    id: 'code-model-security-repairs',
+    title: 'What Changes Inside a Code Model After a Security Fix?',
+    description: 'Comparing internal activations, yes/no verdicts, attention-head patching, and executable Java/H2 steering in frozen Qwen code models.',
+    date: 'November 2026',
+    readTime: '8 min read',
+    url: '/blogs/code-model-security-repairs.html',
+    category: 'LLM security',
+  },
+  {
     id: 'strategist',
     title: 'The Strategist',
     description: 'Heap exploitation through an off-by-one vulnerability and tcache poisoning.',
@@ -121,9 +130,9 @@ export default function WriteupLanding({ onSelectRepo }) {
       <main className="page-shell page-main">
         <PageIntro
           eyebrow="Writing"
-          count="2 articles · 48 writeups"
+          count={`${ARTICLES.length} articles · 48 writeups`}
           title="Articles and writeups."
-          description="Exploit walkthroughs and CTF challenge solutions."
+          description="Research notes, exploit walkthroughs, and CTF challenge solutions."
         />
 
         <section className="writing-group" aria-labelledby="articles-heading">

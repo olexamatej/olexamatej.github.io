@@ -274,6 +274,11 @@ function App() {
 
           <div className="overview-writing" aria-label="Featured writing">
             <span>Featured writing</span>
+            <a href="/blogs/code-model-security-repairs.html">
+              <FileText size={15} />
+              <span><strong>Security fixes in LLMs</strong>Activations &amp; steering</span>
+              <ArrowUpRight size={14} />
+            </a>
             <a href="/blogs/contractor.html">
               <FileText size={15} />
               <span><strong>Contractor</strong>Stack canary bypass</span>

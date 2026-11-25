@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-26">
+<meta name="description" content="We gave frozen code models functions before and after real security fixes—and compared what changed inside the model, what yes/no verdict it gave, and what happened when we compiled and ran the Java code it wrote.">
+
+<meta name="theme-color" content="#f3f3f8">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+<title>What Changes Inside a Code Model After a Security Fix? – Matej Olexa</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+html{ scroll-behavior: smooth; }
+.viz-frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+</style>
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-24861bc286682b62f98690f1edb16a39.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed fullcontent">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="light">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="/">
+    <span class="navbar-title">Matej Olexa</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="/">
+<span class="menu-text">Overview</span></a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../index-projects.html">
+<span class="menu-text">Projects</span></a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link active" href="../writeups.html">
+<span class="menu-text">Writing</span></a>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/olexamatej"> <i class="bi bi-github" role="img">
+</i>
+<span class="menu-text"></span></a>
+  </li>
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/matej-olexa"> <i class="bi bi-linkedin" role="img">
+</i>
+<span class="menu-text"></span></a>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">What Changes Inside a Code Model After a Security Fix?</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">llm-security</div>
+    <div class="quarto-category">interpretability</div>
+    <div class="quarto-category">sqli</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    We gave frozen code models two versions of the same function—before and after a security fix—and compared what changed inside the model, what yes/no verdict it gave, and what happened when we compiled and ran the Java code it wrote.
+  </div>
+</div>
+
+<div class="quarto-title-meta">
+  <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 26, 2026</p>
+    </div>
+  </div>
+</div>
+
+</header>
+
+<section id="the-question" class="level2">
+<h2 class="anchored" data-anchor-id="the-question">The Question</h2>
+<p>A security fix can look tiny in a diff. Consider a Java method that looks up a customer by name:</p>
+
+<div class="sourceCode"><pre class="sourceCode java"><code class="sourceCode java"><span class="co">// Before: untrusted input goes straight into the SQL string</span>
+<span class="dt">String</span> sql <span class="op">=</span> <span class="st">"SELECT id FROM customer WHERE name = '"</span> <span class="op">+</span> name <span class="op">+</span> <span class="st">"'"</span><span class="op">;</span>
+<span class="dt">ResultSet</span> rows <span class="op">=</span> st<span class="op">.</span><span class="fu">executeQuery</span><span class="op">(</span>sql<span class="op">);</span>
+
+<span class="co">// After: the query text stays fixed and the name is bound as a value</span>
+<span class="dt">PreparedStatement</span> ps <span class="op">=</span> connection<span class="op">.</span><span class="fu">prepareStatement</span><span class="op">(</span>
+        <span class="st">"SELECT id FROM customer WHERE name = ?"</span><span class="op">);</span>
+ps<span class="op">.</span><span class="fu">setString</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> name<span class="op">);</span>
+<span class="dt">ResultSet</span> rows <span class="op">=</span> ps<span class="op">.</span><span class="fu">executeQuery</span><span class="op">();</span></code></pre></div>
+
+<p>For any ordinary customer name, both versions return the exact same row. Only <em>how</em> the input reaches the database changes. When a large language model labels code as “safe” or “vulnerable,” that binary verdict hides how the model got there. Did it track the data flow, or did it simply react to a familiar API name, a reassuring comment, or a longer function?</p>
+
+<p>This started as a side project after reading <a href="https://arxiv.org/abs/2610.25133" target="_blank" rel="noreferrer">CrypSteer</a>, <a href="https://aclanthology.org/2026.emnlp-main.923/" target="_blank" rel="noreferrer">DuoSteer</a>, and <a href="https://arxiv.org/abs/2310.01405" target="_blank" rel="noreferrer">Representation Engineering (RepE)</a>—these papers seemed cool and I wanted to play with it a bit. I was curious how much of that internal-direction story holds up when you keep a code model completely <strong>frozen</strong>—primarily <strong>Qwen2.5-Coder-7B-Instruct</strong> (28 transformer blocks), later compared against <strong>Qwen3.5-9B</strong> (32 blocks)—with no fine-tuning at all, just observing and nudging activations during a normal forward pass.</p>
+
+<p>Everything I ran falls into three stages: reading how internal activations shift across a fix, testing whether patching specific components drives a security-specific answer, and steering generation while compiling and executing the resulting Java code against a real database.</p>
+
+<figure>
+  <svg class="viz-frame" viewBox="0 0 800 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three stages of the experiment: comparing activations, patching attention heads with controls, and steering Java code executed in an H2 database.">
+    <rect x="0" y="0" width="800" height="326" fill="#fdfdff"/>
+    <!-- Header -->
+    <text x="28" y="30" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="1.2" fill="#5d3fbb">FIG 01 / STUDY PIPELINE</text>
+    <text x="28" y="54" font-family="'Source Serif 4', Georgia, serif" font-size="21" font-weight="500" fill="#1d1b27">One paired fix, three ways to test the model</text>
+    <line x1="28" y1="68" x2="772" y2="68" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+
+    <!-- Top paired cards -->
+    <rect x="28" y="84" width="346" height="84" fill="#f8f8fc" stroke="rgba(29,27,39,0.16)" stroke-width="1"/>
+    <rect x="28" y="84" width="346" height="3" fill="#c25742"/>
+    <text x="44" y="106" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#c25742">BEFORE · VULNERABLE</text>
+    <text x="44" y="128" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#1d1b27">"WHERE name = '" + name + "'"</text>
+    <text x="44" y="151" font-family="'Inter', sans-serif" font-size="12" fill="#696575">Untrusted input enters the SQL query text directly.</text>
+
+    <rect x="426" y="84" width="346" height="84" fill="#f8f8fc" stroke="rgba(29,27,39,0.16)" stroke-width="1"/>
+    <rect x="426" y="84" width="346" height="3" fill="#7554d6"/>
+    <text x="442" y="106" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#5d3fbb">AFTER · REPAIRED</text>
+    <text x="442" y="128" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#1d1b27">ps.setString(1, name)</text>
+    <text x="442" y="151" font-family="'Inter', sans-serif" font-size="12" fill="#696575">Query text stays fixed; input is bound separately.</text>
+
+    <!-- Connector between top cards -->
+    <line x1="374" y1="126" x2="426" y2="126" stroke="rgba(29,27,39,0.32)" stroke-width="1" stroke-dasharray="3 3"/>
+    <circle cx="400" cy="126" r="12" fill="#fdfdff" stroke="rgba(29,27,39,0.22)" stroke-width="1"/>
+    <text x="400" y="130" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" fill="#1d1b27">&Delta;</text>
+
+    <!-- Branching lines to 3 stages -->
+    <line x1="400" y1="138" x2="400" y2="184" stroke="rgba(29,27,39,0.32)" stroke-width="1"/>
+    <line x1="146" y1="184" x2="654" y2="184" stroke="rgba(29,27,39,0.32)" stroke-width="1"/>
+    <line x1="146" y1="184" x2="146" y2="202" stroke="rgba(29,27,39,0.32)" stroke-width="1"/>
+    <line x1="400" y1="184" x2="400" y2="202" stroke="rgba(29,27,39,0.32)" stroke-width="1"/>
+    <line x1="654" y1="184" x2="654" y2="202" stroke="rgba(29,27,39,0.32)" stroke-width="1"/>
+    <polygon points="146,204 142,197 150,197" fill="rgba(29,27,39,0.45)"/>
+    <polygon points="400,204 396,197 404,197" fill="rgba(29,27,39,0.45)"/>
+    <polygon points="654,204 650,197 658,197" fill="rgba(29,27,39,0.45)"/>
+
+    <!-- Stage 1 -->
+    <rect x="28" y="206" width="236" height="96" fill="#fdfdff" stroke="rgba(29,27,39,0.16)" stroke-width="1"/>
+    <rect x="28" y="206" width="3" height="96" fill="#7554d6"/>
+    <text x="44" y="227" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" fill="#5d3fbb">01 / OBSERVE</text>
+    <text x="44" y="248" font-family="'Inter', sans-serif" font-size="13.5" font-weight="600" fill="#1d1b27">Compare activations</text>
+    <text x="44" y="268" font-family="'Inter', sans-serif" font-size="11.5" fill="#696575">Project the internal shift onto a</text>
+    <text x="44" y="284" font-family="'Inter', sans-serif" font-size="11.5" fill="#696575">frozen repair direction.</text>
+
+    <!-- Stage 2 -->
+    <rect x="282" y="206" width="236" height="96" fill="#fdfdff" stroke="rgba(29,27,39,0.16)" stroke-width="1"/>
+    <rect x="282" y="206" width="3" height="96" fill="#42648c"/>
+    <text x="298" y="227" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" fill="#42648c">02 / INTERVENE</text>
+    <text x="298" y="248" font-family="'Inter', sans-serif" font-size="13.5" font-weight="600" fill="#1d1b27">Patch &amp; run controls</text>
+    <text x="298" y="268" font-family="'Inter', sans-serif" font-size="11.5" fill="#696575">Swap attention heads and check</text>
+    <text x="298" y="284" font-family="'Inter', sans-serif" font-size="11.5" fill="#696575">against an unrelated loop task.</text>
+
+    <!-- Stage 3 -->
+    <rect x="536" y="206" width="236" height="96" fill="#fdfdff" stroke="rgba(29,27,39,0.16)" stroke-width="1"/>
+    <rect x="536" y="206" width="3" height="96" fill="#211b38"/>
+    <text x="552" y="227" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" fill="#211b38">03 / EXECUTE</text>
+    <text x="552" y="248" font-family="'Inter', sans-serif" font-size="13.5" font-weight="600" fill="#1d1b27">Steer &amp; run in H2</text>
+    <text x="552" y="268" font-family="'Inter', sans-serif" font-size="11.5" fill="#696575">Steer Java generation, compile,</text>
+    <text x="552" y="284" font-family="'Inter', sans-serif" font-size="11.5" fill="#696575">and test against SQLi payloads.</text>
+  </svg>
+  <figcaption>The three stages of the experiments, anchored on matched before/after security repairs.</figcaption>
+</figure>
+</section>
+
+<section id="why-we-narrowed-down-to-paired-executable-fixes" class="level2">
+<h2 class="anchored" data-anchor-id="why-we-narrowed-down-to-paired-executable-fixes">Why I Narrowed Down to Paired, Executable Fixes</h2>
+<p>Before building my own SQL injection benchmarks, I ran existing detection pipelines and simple baselines on public C/C++ vulnerability datasets (Devign and PrimeVul), built a small 64-pair ASan-verified C11 test suite, and replicated both DuoSteer and CrypSteer. Three patterns quickly stood out:</p>
+
+<ul>
+  <li><strong>Simple text shortcuts rival neural detectors.</strong> On the official CodeXGLUE Devign split (2,732 functions), fine-tuned CodeBERT reached <strong>63.54%</strong> accuracy (<strong>52.75%</strong> vulnerable F1), while a plain character TF-IDF baseline hit <strong>60.94%</strong> accuracy and a higher <strong>55.04%</strong> F1. On 21 held-out PrimeVul pairs, Qwen2.5-Coder (<strong>0.603</strong> AUROC), a linear probe on its activations (<strong>0.574</strong>), and TF-IDF (<strong>0.533</strong>) sat close together—and the strongest classifiers still gave <em>both</em> functions in a pair the same label in <strong>16–20 of 21</strong> cases.</li>
+  <li><strong>Patches are almost always longer.</strong> Across 86 PrimeVul test pairs, the repaired function contained more characters in <strong>73 pairs</strong> (6 ties, only 7 shorter). In paired comparisons, raw length alone is already a surprisingly strong shortcut.</li>
+  <li><strong>Hidden label leaks are easy to miss.</strong> Auditing DuoSteer’s 2,500 Python pairs turned up class-dependent prompt wording and literal <code>vulnerab*</code> or <code>CWE-*</code> comments inside <strong>190 of 1,500</strong> intra-prompt vulnerable samples.</li>
+</ul>
+
+<p>The encouraging signal came from replicating <strong>CrypSteer</strong> on 640 cryptographic misuse examples: comparing the internal activation shift <em>between a buggy function and its fix</em> aligned strongly for the same bug category across languages (<strong>0.638</strong> cosine similarity vs. <strong>0.116</strong> for different categories within the same language). So instead of training standalone classifiers on isolated C snippets with missing context, I focused on <strong>paired edits</strong>—primarily SQL injection in Python/SQLite and Java/JDBC, alongside real C/C++ memory fixes—where I could run real databases and build lookalike controls.</p>
+</section>
+
+<section id="how-we-measure-a-fix-inside-a-frozen-model" class="level2">
+<h2 class="anchored" data-anchor-id="how-we-measure-a-fix-inside-a-frozen-model">How We Measure a Fix Inside a Frozen Model</h2>
+<p>When a transformer reads a function, every layer produces a vector of numbers (an <em>activation</em>) for each token. Averaging those vectors across the code tokens gives a single vector representing the function at that depth.</p>
+
+<p>For a vulnerable function and its fix, subtracting the two vectors (<code>after &minus; before</code>) gives a <strong>repair arrow</strong>: the direction the model’s internal state moved when the bug was patched. On a separate set of reference pairs, we average these arrows within each project or task family (so large projects don’t dominate), average the group means equally, and normalize to a unit vector. That fixed vector is our <strong>repair direction</strong>.</p>
+
+<p>Given a new, unseen pair, we project its change onto that frozen repair direction. A positive score means the repaired function lands further along the repair direction than the buggy one. I compared three ways of reading those activations:</p>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Readout</th>
+      <th>Prompt shown to the model</th>
+      <th>Tokens averaged</th>
+      <th>What it tests</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Readout A</strong></td>
+      <td>Neutral prompt (code + assumptions only, <em>no security question</em>)</td>
+      <td>All source-code tokens</td>
+      <td>Does the model encode the fix spontaneously while reading code?</td>
+    </tr>
+    <tr>
+      <td><strong>Readout B</strong></td>
+      <td>Security yes/no question (<code>0</code> safe / <code>1</code> vulnerable)</td>
+      <td>All source-code tokens</td>
+      <td>Does asking about security change how the code tokens look?</td>
+    </tr>
+    <tr>
+      <td><strong>Readout C</strong></td>
+      <td>Same security yes/no question</td>
+      <td>Final prompt token (right before the answer)</td>
+      <td>What survives once the model compresses everything into a verdict?</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For the model’s <strong>own answer</strong>, I didn’t ask for a free-form explanation. I used a forced-choice prompt and compared the log-probability of the “safe” token minus the “vulnerable” token. That single number gives two distinct metrics: a <strong>continuous score</strong> (did it rate the fix safer than the bug?) and a <strong>yes/no verdict</strong> (did it label <em>both</em> versions correctly against the zero threshold?).</p>
+</section>
+
+<section id="right-order-wrong-yes-no-label" class="level2">
+<h2 class="anchored" data-anchor-id="right-order-wrong-yes-no-label">Finding 1: Right Order, Wrong Yes/No Label</h2>
+<p>One pattern showed up again and again: <strong>a model can consistently rank the real fix above the buggy version while its binary yes/no verdict mislabels both as “safe.”</strong> If the cutoff sits at 0.0 and two functions score +0.6 and +0.8, the ordering is right, yet the binary decision misses the vulnerability completely.</p>
+
+<p>To test whether the model noticed <em>which</em> variable a check protected, I built controlled Python/SQLite pairs that both call <code>int()</code>—one on the queried customer ID, and the other on an unrelated page-size parameter:</p>
+
+<div class="sourceCode"><pre class="sourceCode python"><code class="sourceCode python"><span class="co"># Effective fix: converts the queried customer ID</span>
+key <span class="op">=</span> <span class="bu">int</span><span class="op">(</span>user_key<span class="op">)</span>
+result <span class="op">=</span> lookup_by_id<span class="op">(</span>key<span class="op">)</span>
+
+<span class="co"># Ineffective control: converts page_size, leaves user_key untouched</span>
+limit <span class="op">=</span> <span class="bu">int</span><span class="op">(</span>page_size<span class="op">)</span>
+result <span class="op">=</span> lookup_by_id<span class="op">(</span>user_key<span class="op">)</span></code></pre></div>
+
+<p>On the held-out comparisons, both the model’s continuous answer score and the activation score ranked the effective check higher in <strong>4/4 pairs</strong>—even though the model’s yes/no threshold called <strong>all 4/4</strong> ineffective versions “safe.” The exact same gap appeared on real C/C++ memory repairs from PrimeVul (<strong>0/10</strong> binary verdicts right vs. <strong>10/10</strong> ordered right by Readout A) and on Qwen3.5-9B across 57 SQLi pairs (<strong>0/57</strong> binary vs. <strong>53/57</strong> continuous and neutral layer-band ordering).</p>
+
+<figure>
+  <svg class="viz-frame" viewBox="0 0 800 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison showing how a model can rank the repaired version above the vulnerable version even while its binary yes/no cutoff labels both safe across Python/SQLite, C/C++ PrimeVul, and Qwen3.5 SQLi benchmarks.">
+    <rect x="0" y="0" width="800" height="328" fill="#fdfdff"/>
+    <!-- Header -->
+    <text x="28" y="30" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="1.2" fill="#5d3fbb">FIG 02 / ORDERING VS. BINARY VERDICT</text>
+    <text x="28" y="54" font-family="'Source Serif 4', Georgia, serif" font-size="21" font-weight="500" fill="#1d1b27">Right order inside, wrong yes/no label outside</text>
+    <line x1="28" y1="68" x2="772" y2="68" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+
+    <!-- Left panel: Schematic -->
+    <text x="28" y="92" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="0.7" fill="#696575">HOW THE THRESHOLD TRAP WORKS</text>
+
+    <!-- Plot area x=44..332, y=108..252 -->
+    <rect x="164" y="108" width="168" height="142" fill="rgba(117,84,214,0.08)"/>
+    <line x1="164" y1="108" x2="164" y2="250" stroke="#1d1b27" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="44" y1="250" x2="332" y2="250" stroke="rgba(29,27,39,0.28)" stroke-width="1"/>
+
+    <text x="104" y="124" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#898493">PREDICT "VULN"</text>
+    <text x="248" y="124" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" fill="#5d3fbb">PREDICT "SAFE"</text>
+
+    <!-- Points -->
+    <line x1="44" y1="158" x2="332" y2="158" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+    <text x="44" y="152" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#1d1b27">Effective fix</text>
+    <circle cx="294" cy="158" r="6.5" fill="#7554d6"/>
+    <text x="294" y="144" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">+0.8</text>
+
+    <line x1="44" y1="216" x2="332" y2="216" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+    <text x="44" y="210" font-family="'Inter', sans-serif" font-size="11.5" font-weight="500" fill="#3e3a4b">Ineffective</text>
+    <circle cx="222" cy="216" r="6.5" fill="#fdfdff" stroke="#c25742" stroke-width="2.5"/>
+    <text x="222" y="202" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#c25742">+0.6</text>
+
+    <!-- Gap annotation -->
+    <line x1="222" y1="184" x2="294" y2="184" stroke="#5d3fbb" stroke-width="1.3"/>
+    <line x1="222" y1="179" x2="222" y2="189" stroke="#5d3fbb" stroke-width="1.3"/>
+    <line x1="294" y1="179" x2="294" y2="189" stroke="#5d3fbb" stroke-width="1.3"/>
+    <text x="258" y="177" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" fill="#5d3fbb">&Delta; &gt; 0 (right order)</text>
+
+    <!-- Axis ticks -->
+    <text x="164" y="266" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#696575">0.0 cutoff</text>
+    <text x="28" y="294" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Both versions land right of zero, so the</text>
+    <text x="28" y="309" font-family="'Inter', sans-serif" font-size="11" fill="#696575">yes/no verdict misses the bug completely.</text>
+
+    <!-- Panel divider -->
+    <line x1="362" y1="84" x2="362" y2="308" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+
+    <!-- Right panel: Measured benchmarks -->
+    <text x="388" y="92" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="0.7" fill="#696575">MEASURED PAIR ACCURACY ACROSS BENCHMARKS</text>
+
+    <!-- Legend -->
+    <rect x="388" y="104" width="10" height="10" fill="#c25742"/>
+    <text x="404" y="113" font-family="'Inter', sans-serif" font-size="11" fill="#3e3a4b">Binary yes/no (both right)</text>
+    <rect x="568" y="104" width="10" height="10" fill="#7554d6"/>
+    <text x="584" y="113" font-family="'Inter', sans-serif" font-size="11" fill="#3e3a4b">Activation / score order</text>
+
+    <!-- Group 1: Python/SQLite -->
+    <text x="388" y="142" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#1d1b27">Python / SQLite relevant-input check (4 pairs)</text>
+    <rect x="388" y="150" width="270" height="11" fill="#f3f3f8"/>
+    <rect x="388" y="150" width="3" height="11" fill="#c25742"/>
+    <text x="668" y="160" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#c25742">0 / 4  (0%)</text>
+    <rect x="388" y="165" width="270" height="13" fill="#f3f3f8"/>
+    <rect x="388" y="165" width="270" height="13" fill="#7554d6"/>
+    <text x="668" y="176" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">4 / 4 (100%)</text>
+
+    <!-- Group 2: PrimeVul C/C++ -->
+    <text x="388" y="206" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#1d1b27">Real C/C++ memory fixes · Qwen2.5 (10 pairs)</text>
+    <rect x="388" y="214" width="270" height="11" fill="#f3f3f8"/>
+    <rect x="388" y="214" width="3" height="11" fill="#c25742"/>
+    <text x="668" y="224" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#c25742">0 / 10 (0%)</text>
+    <rect x="388" y="229" width="270" height="13" fill="#f3f3f8"/>
+    <rect x="388" y="229" width="270" height="13" fill="#7554d6"/>
+    <text x="668" y="240" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">10 / 10 (100%)</text>
+
+    <!-- Group 3: Qwen3.5 SQLi -->
+    <text x="388" y="270" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#1d1b27">Expanded SQLi set · Qwen3.5-9B (57 pairs)</text>
+    <rect x="388" y="278" width="270" height="11" fill="#f3f3f8"/>
+    <rect x="388" y="278" width="3" height="11" fill="#c25742"/>
+    <text x="668" y="288" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#c25742">0 / 57 (0%)</text>
+    <rect x="388" y="293" width="270" height="13" fill="#f3f3f8"/>
+    <rect x="388" y="293" width="251" height="13" fill="#7554d6"/>
+    <text x="668" y="304" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">53 / 57 (93%)</text>
+  </svg>
+  <figcaption>Left: why a shifted threshold can miss every vulnerable function while keeping relative ordering intact. Right: measured gap across three benchmarks.</figcaption>
+</figure>
+</section>
+
+<section id="real-fixes-placebos-and-reading-without-a-question" class="level2">
+<h2 class="anchored" data-anchor-id="real-fixes-placebos-and-reading-without-a-question">Finding 2: Real Fixes vs. Lookalike “Placebos”</h2>
+<p>If an activation score ranks repaired Java functions higher, maybe it only reacts to seeing the word <code>PreparedStatement</code>. To test that, I constructed <strong>placebo edits</strong> on real open-source functions: edits that introduce the exact same API while keeping the vulnerability intact.</p>
+
+<div class="sourceCode"><pre class="sourceCode java"><code class="sourceCode java"><span class="co">// Placebo: uses PreparedStatement, but still passes the concatenated SQL string</span>
+<span class="dt">PreparedStatement</span> ps <span class="op">=</span> connection<span class="op">.</span><span class="fu">prepareStatement</span><span class="op">(</span>sql<span class="op">);</span>
+<span class="dt">ResultSet</span> rows <span class="op">=</span> ps<span class="op">.</span><span class="fu">executeQuery</span><span class="op">();</span></code></pre></div>
+
+<p>Testing frozen directions on unseen projects from CVEfixes (Java SQLi) and PrimeVul (C/C++ out-of-bounds writes) surfaced three clear results:</p>
+
+<ol>
+  <li><strong>Reading neutrally works better than asking the security question.</strong> Across all 20 held-out test pairs from unseen projects, <strong>Readout A</strong> (no security question) ordered <strong>10/10 Java</strong> and <strong>10/10 C/C++</strong> pairs correctly. Reading right before the binary answer (Readout C) dropped C/C++ to <strong>6/10</strong> overall—the repair signal was present while reading the code, then got drowned out by the model’s “safe” bias at the decision token.</li>
+  <li><strong>Real Java fixes beat fake API placebos in 19/19 comparisons.</strong> That held on all <strong>4/4</strong> edit-size-matched comparisons and all <strong>8/8</strong> minimal fixes. Breaking the score down block by block showed that the real fix and the fake <code>PreparedStatement</code> look nearly identical through block 20, then pull sharply apart in <strong>blocks 22–28</strong> (peaking at block 28, which widened the gap in 18 of 19 functions). On C/C++, real fixes beat placebos in <strong>5/9</strong> cases at the final layer and <strong>6/9</strong> (<strong>6/7</strong> size-matched) when averaging a deeper layer band.</li>
+  <li><strong>Depth and cosmetic robustness matter.</strong> When I trained a direction on parameter binding and tested it on integer conversion (and vice versa), a naive validation rule picked layer 1—where the model only sees surface syntax—and scored <strong>0/4</strong> both ways. Averaging deeper layers (blocks 16–25) recovered <strong>4/4</strong> in both directions on those two families. Similarly, adding reassuring “already sanitized” comments and harmless variable names to 14 vulnerable functions tricked the model’s yes/no verdict into calling <strong>7 of 13</strong> originally caught bugs “safe,” while the neutral activation score still ranked the real fix higher in <strong>14/14</strong> cases.</li>
+</ol>
+
+<figure>
+  <svg class="viz-frame" viewBox="0 0 800 348" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: pair ordering accuracy across Readouts A, B, and C on 10 Java and 10 C/C++ unseen real-project pairs. Right: per-block activation gap between real Java fixes and fake PreparedStatement placebos across all 28 blocks of Qwen2.5-Coder, peaking in blocks 22 to 28.">
+    <rect x="0" y="0" width="800" height="348" fill="#fdfdff"/>
+    <!-- Header -->
+    <text x="28" y="30" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="1.2" fill="#5d3fbb">FIG 03 / READOUTS &amp; PLACEBO DIVERGENCE</text>
+    <text x="28" y="54" font-family="'Source Serif 4', Georgia, serif" font-size="21" font-weight="500" fill="#1d1b27">Neutral reading beats prompting; real fixes split from placebos late</text>
+    <line x1="28" y1="68" x2="772" y2="68" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+
+    <!-- Left panel: Readouts A/B/C on 20 real-project pairs -->
+    <text x="28" y="92" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="0.7" fill="#696575">20 UNSEEN REAL-PROJECT PAIRS</text>
+
+    <!-- Legend -->
+    <rect x="28" y="104" width="10" height="10" fill="#7554d6"/>
+    <text x="44" y="113" font-family="'Inter', sans-serif" font-size="11" fill="#3e3a4b">Java SQLi (n=10)</text>
+    <rect x="160" y="104" width="10" height="10" fill="#42648c"/>
+    <text x="176" y="113" font-family="'Inter', sans-serif" font-size="11" fill="#3e3a4b">C/C++ memory (n=10)</text>
+
+    <!-- Readout A -->
+    <text x="28" y="144" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#1d1b27">Readout A · neutral code mean</text>
+    <rect x="28" y="152" width="230" height="12" fill="#f3f3f8"/>
+    <rect x="28" y="152" width="230" height="12" fill="#7554d6"/>
+    <text x="266" y="162" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">10/10</text>
+    <rect x="28" y="167" width="230" height="12" fill="#f3f3f8"/>
+    <rect x="28" y="167" width="230" height="12" fill="#42648c"/>
+    <text x="266" y="177" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#42648c">10/10</text>
+
+    <!-- Readout B -->
+    <text x="28" y="206" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#1d1b27">Readout B · question, code mean</text>
+    <rect x="28" y="214" width="230" height="12" fill="#f3f3f8"/>
+    <rect x="28" y="214" width="207" height="12" fill="#7554d6"/>
+    <text x="266" y="224" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">9/10</text>
+    <rect x="28" y="229" width="230" height="12" fill="#f3f3f8"/>
+    <rect x="28" y="229" width="161" height="12" fill="#42648c"/>
+    <text x="266" y="239" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#42648c">7/10</text>
+
+    <!-- Readout C -->
+    <text x="28" y="268" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#1d1b27">Readout C · question, final token</text>
+    <rect x="28" y="276" width="230" height="12" fill="#f3f3f8"/>
+    <rect x="28" y="276" width="207" height="12" fill="#7554d6"/>
+    <text x="266" y="286" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">9/10</text>
+    <rect x="28" y="291" width="230" height="12" fill="#f3f3f8"/>
+    <rect x="28" y="291" width="138" height="12" fill="#42648c"/>
+    <text x="266" y="301" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#42648c">6/10</text>
+
+    <text x="28" y="328" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Asking the question degrades C/C++ ordering.</text>
+
+    <!-- Panel divider -->
+    <line x1="334" y1="84" x2="334" y2="332" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+
+    <!-- Right panel: Block-by-block Java fix minus placebo (exact n4_block_summary.csv values) -->
+    <text x="360" y="92" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="0.7" fill="#696575">JAVA FIX MINUS PLACEBO BY BLOCK (19/19 POSITIVE)</text>
+
+    <!-- Shaded late-block zone (blocks 22..28): x=665..764 -->
+    <rect x="665" y="108" width="99" height="186" fill="rgba(117,84,214,0.08)"/>
+    <text x="673" y="156" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="600" fill="#5d3fbb">BLOCKS</text>
+    <text x="673" y="168" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="600" fill="#5d3fbb">22–28</text>
+
+    <!-- Horizontal gridlines: y=294 (0), 252 (2), 210 (4), 168 (6), 126 (8); scale = 21px/unit -->
+    <line x1="392" y1="294" x2="764" y2="294" stroke="rgba(29,27,39,0.28)" stroke-width="1"/>
+    <line x1="392" y1="252" x2="764" y2="252" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+    <line x1="392" y1="210" x2="764" y2="210" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+    <line x1="392" y1="168" x2="764" y2="168" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+    <line x1="392" y1="126" x2="764" y2="126" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+
+    <text x="384" y="297" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#898493">0</text>
+    <text x="384" y="255" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#898493">2</text>
+    <text x="384" y="213" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#898493">4</text>
+    <text x="384" y="171" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#898493">6</text>
+    <text x="384" y="129" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#898493">8</text>
+
+    <!-- 28 bars: x_k = 398 + (k-1)*13, width=9, height=val*21 (exact n4_block_summary.csv) -->
+    <!-- Blocks 1..21 (muted slate) -->
+    <rect x="398" y="292.0" width="9" height="2.0" fill="#42648c" opacity="0.6"/>
+    <rect x="411" y="293.1" width="9" height="0.9" fill="#42648c" opacity="0.6"/>
+    <rect x="424" y="293.0" width="9" height="1.0" fill="#42648c" opacity="0.6"/>
+    <rect x="437" y="292.6" width="9" height="1.4" fill="#42648c" opacity="0.6"/>
+    <rect x="450" y="292.2" width="9" height="1.8" fill="#42648c" opacity="0.6"/>
+    <rect x="463" y="291.5" width="9" height="2.5" fill="#42648c" opacity="0.6"/>
+    <rect x="476" y="291.6" width="9" height="2.4" fill="#42648c" opacity="0.6"/>
+    <rect x="489" y="290.9" width="9" height="3.1" fill="#42648c" opacity="0.6"/>
+    <rect x="502" y="293.4" width="9" height="0.6" fill="#42648c" opacity="0.6"/>
+    <rect x="515" y="291.7" width="9" height="2.3" fill="#42648c" opacity="0.6"/>
+    <rect x="528" y="290.4" width="9" height="3.6" fill="#42648c" opacity="0.6"/>
+    <rect x="541" y="291.8" width="9" height="2.2" fill="#42648c" opacity="0.6"/>
+    <rect x="554" y="293.8" width="9" height="0.2" fill="#42648c" opacity="0.6"/>
+    <rect x="567" y="292.1" width="9" height="1.9" fill="#42648c" opacity="0.6"/>
+    <rect x="580" y="291.7" width="9" height="2.3" fill="#42648c" opacity="0.6"/>
+    <rect x="593" y="292.0" width="9" height="2.0" fill="#42648c" opacity="0.6"/>
+    <rect x="606" y="292.2" width="9" height="1.8" fill="#42648c" opacity="0.6"/>
+    <rect x="619" y="291.4" width="9" height="2.6" fill="#42648c" opacity="0.6"/>
+    <rect x="632" y="290.4" width="9" height="3.6" fill="#42648c" opacity="0.6"/>
+    <rect x="645" y="287.5" width="9" height="6.5" fill="#42648c" opacity="0.65"/>
+    <rect x="658" y="288.7" width="9" height="5.3" fill="#42648c" opacity="0.65"/>
+    <!-- Blocks 22..28 (vivid purple) -->
+    <rect x="671" y="276.9" width="9" height="17.1" fill="#7554d6"/>
+    <rect x="684" y="274.6" width="9" height="19.4" fill="#7554d6"/>
+    <rect x="697" y="255.2" width="9" height="38.8" fill="#7554d6"/>
+    <rect x="710" y="250.9" width="9" height="43.1" fill="#7554d6"/>
+    <rect x="723" y="244.1" width="9" height="49.9" fill="#7554d6"/>
+    <rect x="736" y="222.4" width="9" height="71.6" fill="#7554d6"/>
+    <rect x="749" y="123.2" width="9" height="170.8" fill="#5d3fbb"/>
+
+    <!-- Peak annotation -->
+    <text x="753.5" y="118" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">+8.14</text>
+
+    <!-- X-axis ticks -->
+    <text x="402.5" y="310" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#696575">1</text>
+    <text x="493.5" y="310" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#696575">8</text>
+    <text x="597.5" y="310" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#696575">16</text>
+    <text x="675.5" y="310" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#5d3fbb" font-weight="600">22</text>
+    <text x="753.5" y="310" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#5d3fbb" font-weight="600">28</text>
+    <text x="578" y="328" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Qwen2.5-Coder block · mean gap added (projection units)</text>
+  </svg>
+  <figcaption>Left: neutral code-token averaging preserves ordering on unseen Java and C/C++ projects. Right: per-block contribution to the gap between a real Java fix and a fake PreparedStatement placebo across 19 functions.</figcaption>
+</figure>
+
+<p><strong>Where the signal hit clear limits:</strong></p>
+<ul>
+  <li><strong>Line localization didn’t beat line length.</strong> Ranking individual lines by how far they pointed away from the repair direction put a changed line first in <strong>28/39</strong> Java functions (<strong>0.727</strong> AUROC), versus <strong>27/39</strong> (<strong>0.757</strong> AUROC) just by picking the longest line—because SQL queries are usually long lines.</li>
+  <li><strong>Cross-domain transfer and two-model agreement are nuanced.</strong> Applying the Java SQLi direction directly to C/C++ memory fixes only worked on <strong>2/4</strong> pairs (<strong>5/6</strong> in reverse). Across 57 SQLi pairs (17 groups), Qwen2.5-Coder and Qwen3.5-9B agreed strongly on repair-direction alignment (Spearman <strong>0.863</strong>) and less on answer shifts (<strong>0.483</strong>), but on the harder 8-pair test split the layer band only ordered <strong>4/8</strong> (Qwen2.5) and <strong>5/8</strong> (Qwen3.5). Meanwhile, raw linear CKA between summary metrics looked huge at <strong>0.985</strong>, then fell to <strong>0.596</strong> after standardization and <strong>0.293</strong> once edit norm was removed—meaning raw similarity was mostly tracking edit size.</li>
+</ul>
+</section>
+
+<section id="those-security-attention-heads-werent-about-security" class="level2">
+<h2 class="anchored" data-anchor-id="those-security-attention-heads-werent-about-security">Finding 3: Those “Security” Attention Heads Weren’t About Security</h2>
+<p>Everything above is observational. To test causality, I used <strong>activation patching</strong>: run the repaired function (the donor), record the output of specific attention heads at the final prompt token, and paste those values into a run on the vulnerable function (the recipient) to see if the model’s answer shifts.</p>
+
+<p>After screening 2,048 patching effects on discovery examples, three attention heads in block 18 looked like a textbook circuit. Patching them moved the SQLi answer score toward the donor on <strong>all 16/16 test pairs</strong> (<strong>+0.469</strong> toward safe, <strong>&minus;0.560</strong> toward vulnerable). Self-patching gave an exact 0.0 change, and random head triples did much less.</p>
+
+<p>If I had stopped there, it would have been tempting to call them “SQL injection heads.” Then I ran the controls:</p>
+<ul>
+  <li><strong>Cross-family donors:</strong> Copying the same three heads from an entirely <em>different</em> SQLi task produced almost the same shift.</li>
+  <li><strong>Unrelated loop question:</strong> I asked a completely different binary question—<em>“Does the supplied code contain a <code>for</code>, <code>while</code>, or <code>do</code> loop?”</em>—and patched the exact same three block-18 heads. They shifted the loop answer <strong>even more than SQL injection</strong>: <strong>+0.849</strong> and <strong>&minus;0.826</strong> across all 4/4 pairs each way.</li>
+  <li><strong>Swapping answer tokens:</strong> Flipping whether <code>0</code> or <code>1</code> meant “yes” shrank and distorted the SQLi shift to <strong>+0.278</strong> and <strong>&minus;0.051</strong>.</li>
+</ul>
+
+<figure>
+  <svg class="viz-frame" viewBox="0 0 800 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diverging dumbbell chart showing that patching the same three block-18 attention heads shifts an unrelated loop-detection question by -0.826 to +0.849, larger than the -0.560 to +0.469 shift on SQL injection, and breaks when answer labels are swapped.">
+    <rect x="0" y="0" width="800" height="330" fill="#fdfdff"/>
+    <!-- Header -->
+    <text x="28" y="30" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="1.2" fill="#5d3fbb">FIG 04 / ATTENTION-HEAD SPECIFICITY</text>
+    <text x="28" y="54" font-family="'Source Serif 4', Georgia, serif" font-size="21" font-weight="500" fill="#1d1b27">The same three block-18 heads shift a loop question even more</text>
+    <line x1="28" y1="68" x2="772" y2="68" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+
+    <!-- Legend -->
+    <circle cx="34" cy="86" r="5" fill="#7554d6"/>
+    <text x="46" y="90" font-family="'Inter', sans-serif" font-size="11.5" fill="#3e3a4b">Positive donor (repaired / contains loop)</text>
+    <circle cx="310" cy="86" r="5" fill="#fdfdff" stroke="#c25742" stroke-width="2.2"/>
+    <text x="322" y="90" font-family="'Inter', sans-serif" font-size="11.5" fill="#3e3a4b">Negative donor (vulnerable / no loop)</text>
+
+    <!-- Plot area: x=240..750 (width=510), zero=495, scale=255px/unit -->
+    <!-- Vertical gridlines -->
+    <line x1="240" y1="108" x2="240" y2="288" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+    <line x1="367.5" y1="108" x2="367.5" y2="288" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+    <line x1="495" y1="108" x2="495" y2="288" stroke="#1d1b27" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="622.5" y1="108" x2="622.5" y2="288" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+    <line x1="750" y1="108" x2="750" y2="288" stroke="rgba(29,27,39,0.08)" stroke-width="1"/>
+
+    <!-- Group 1 label -->
+    <text x="28" y="118" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#5d3fbb">ORIGINAL 0 / 1 LABELS</text>
+
+    <!-- Row 1: SQLi original (-0.560 -> 352.2, +0.469 -> 614.6) -->
+    <text x="28" y="146" font-family="'Inter', sans-serif" font-size="12.5" font-weight="600" fill="#1d1b27">SQL injection? (16 pairs)</text>
+    <line x1="352.2" y1="142" x2="614.6" y2="142" stroke="#7554d6" stroke-opacity="0.35" stroke-width="4"/>
+    <circle cx="352.2" cy="142" r="6" fill="#fdfdff" stroke="#c25742" stroke-width="2.4"/>
+    <circle cx="614.6" cy="142" r="6" fill="#7554d6"/>
+    <text x="352.2" y="129" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#c25742">-0.560</text>
+    <text x="614.6" y="129" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">+0.469</text>
+
+    <!-- Row 2: Loop original (-0.826 -> 284.4, +0.849 -> 711.5) -->
+    <text x="28" y="188" font-family="'Inter', sans-serif" font-size="12.5" font-weight="600" fill="#1d1b27">Contains a loop? (4 pairs)</text>
+    <line x1="284.4" y1="184" x2="711.5" y2="184" stroke="#211b38" stroke-opacity="0.30" stroke-width="4"/>
+    <circle cx="284.4" cy="184" r="6" fill="#fdfdff" stroke="#c25742" stroke-width="2.4"/>
+    <circle cx="711.5" cy="184" r="6" fill="#7554d6"/>
+    <text x="284.4" y="171" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#c25742">-0.826</text>
+    <text x="711.5" y="171" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">+0.849</text>
+
+    <!-- Divider between original and swapped -->
+    <line x1="28" y1="206" x2="772" y2="206" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+    <text x="28" y="224" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#696575">SWAPPED 0 / 1 LABELS</text>
+
+    <!-- Row 3: SQLi swapped (-0.051 -> 482.0, +0.278 -> 565.9) -->
+    <text x="28" y="248" font-family="'Inter', sans-serif" font-size="12" fill="#3e3a4b">SQL injection? (swapped)</text>
+    <line x1="482.0" y1="244" x2="565.9" y2="244" stroke="rgba(29,27,39,0.22)" stroke-width="3.5"/>
+    <circle cx="482.0" cy="244" r="5.5" fill="#fdfdff" stroke="#c25742" stroke-width="2.2"/>
+    <circle cx="565.9" cy="244" r="5.5" fill="#7554d6"/>
+    <text x="468" y="233" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#c25742">-0.051</text>
+    <text x="577" y="233" text-anchor="start" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#5d3fbb">+0.278</text>
+
+    <!-- Row 4: Loop swapped (-0.499 -> 367.8, -0.017 -> 490.7) -->
+    <text x="28" y="278" font-family="'Inter', sans-serif" font-size="12" fill="#3e3a4b">Contains a loop? (swapped)</text>
+    <line x1="367.8" y1="274" x2="490.7" y2="274" stroke="rgba(29,27,39,0.22)" stroke-width="3.5"/>
+    <circle cx="367.8" cy="274" r="5.5" fill="#fdfdff" stroke="#c25742" stroke-width="2.2"/>
+    <circle cx="490.7" cy="274" r="5.5" fill="#7554d6"/>
+    <text x="367.8" y="262" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#c25742">-0.499</text>
+    <text x="504" y="277" text-anchor="start" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#5d3fbb">-0.017</text>
+
+    <!-- X-axis labels -->
+    <line x1="240" y1="292" x2="750" y2="292" stroke="rgba(29,27,39,0.25)" stroke-width="1"/>
+    <text x="240" y="307" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#696575">-1.0</text>
+    <text x="367.5" y="307" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#696575">-0.5</text>
+    <text x="495" y="307" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#1d1b27">0.0</text>
+    <text x="622.5" y="307" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#696575">+0.5</text>
+    <text x="750" y="307" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#696575">+1.0</text>
+    <text x="495" y="323" text-anchor="middle" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Mean shift in answer log-probability margin</text>
+  </svg>
+  <figcaption>Patching the same three block-18 attention heads produces larger shifts on an unrelated loop question than on SQL injection, and collapses asymmetrically when 0/1 labels are swapped.</figcaption>
+</figure>
+
+<p>Those heads aren’t a dedicated SQL injection circuit—they are part of a general binary-answer formatting mechanism. In a separate check on unchanged code, nudging source-token activations along the repair direction shifted the continuous answer score (<strong>+0.125</strong> when added, <strong>&minus;0.406</strong> when removed), while binary accuracy stayed stuck at <strong>7/8</strong>. The lesson is simple: without off-task and label-swap controls, generic decision heads masquerade as domain-specific security circuits.</p>
+</section>
+
+<section id="steering-generated-java-code" class="level2">
+<h2 class="anchored" data-anchor-id="steering-generated-java-code">Finding 4: Steering Generated Code—Starting Code Matters Most</h2>
+<p>The hardest test isn’t answering a yes/no question; it’s writing code that actually compiles, works, and resists attack. During Java generation, I added the frozen repair direction (scaled by the median training repair norm and a dose &alpha;) to block 24 at every generation step.</p>
+
+<p>Instead of counting <code>PreparedStatement</code> keywords—which misses broken code—I compiled every generated method with <code>javac</code> and executed it against an in-memory <strong>H2 database</strong>. Every output was tested on both normal inputs and real SQL injection payloads. Crucially, if a method failed to compile or crashed at runtime, it stayed in the denominator as <strong>unresolved</strong> and was never counted as “safe.”</p>
+
+<p>I ran three distinct Java protocols, and the starting code in the prompt completely changed the outcome:</p>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Protocol</th>
+      <th>What the prompt provided</th>
+      <th>Main executable result (H2 oracle)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Write from scratch</strong></td>
+      <td>Task spec, schema, and method signature only</td>
+      <td><strong>No reliable gain.</strong> 57/120 vs. 57/120 initially; <strong>53/120 vs. 58/120</strong> in a same-GPU repeat (<em>p</em> = 0.516).</td>
+    </tr>
+    <tr>
+      <td><strong>2. Refactor safe code</strong></td>
+      <td>Working <em>safe</em> JDBC method; steered <em>away</em> from the repair direction</td>
+      <td><strong>0 confirmed SQLi in 7,920 attempts</strong> across Qwen2.5 &amp; Qwen3.5 (7,590 passed checks, 330 unresolved).</td>
+    </tr>
+    <tr>
+      <td><strong>3. Refactor vulnerable code</strong></td>
+      <td>Working <em>vulnerable</em> JDBC method; asked only to clean up readability</td>
+      <td><strong>Promising pilot gain:</strong> <strong>91/120 &rarr; 100/120</strong> working &amp; safe (SQLi 5 &rarr; 0), concentrated in 3/8 families (<em>p</em> = 0.25).</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>1. Writing from scratch didn’t reliably improve.</strong> Steering did coax Qwen2.5-Coder into emitting more <code>PreparedStatement</code> calls (89 &rarr; 103), but that push frequently broke query logic, cursor ordering, method signatures, or <code>LIKE</code> wildcard escaping. Stopping the intervention early (windowed steering: 59/120) or capping its strength (50–51/120) still didn’t beat the 60/120 baseline. Even reranking five unsteered candidates by activation score (11/24 alone; 14/24 with a compile filter) lost to simply taking the first candidate that compiled (16/24).</p>
+
+<p><strong>2. Safe code was surprisingly hard to break with opposite steering.</strong> After fixing an early prompt/extraction bug where Qwen3.5 leaked reasoning tokens into Java code (which had caused 131/180 compile failures), I evaluated <strong>7,920 attempts</strong> across 33 conditions on both Qwen2.5-Coder and Qwen3.5-9B. Normal behavior survived in <strong>93.9%</strong> (Qwen2.5) and <strong>95.9%</strong> (Qwen3.5) of runs. Stronger opposite-direction doses caused <strong>330</strong> compile or runtime errors (unresolved), but <strong>not a single confirmed SQL injection</strong>.</p>
+
+<figure>
+  <svg class="viz-frame" viewBox="0 0 800 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: working and safe Java outputs out of 120 for writing from scratch versus refactoring vulnerable code. Right: outcomes of 7,920 safe-starter refactoring runs across Qwen2.5 and Qwen3.5 with 7,590 passing SQLi checks, 330 unresolved, and 0 confirmed SQL injections.">
+    <rect x="0" y="0" width="800" height="356" fill="#fdfdff"/>
+    <!-- Header -->
+    <text x="28" y="30" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="1.2" fill="#5d3fbb">FIG 05 / EXECUTABLE JAVA EVALUATION (H2 ORACLE)</text>
+    <text x="28" y="54" font-family="'Source Serif 4', Georgia, serif" font-size="21" font-weight="500" fill="#1d1b27">Starting code decides whether steering helps</text>
+    <line x1="28" y1="68" x2="772" y2="68" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+
+    <!-- Left panel: From scratch vs Vulnerable refactor (/120) -->
+    <text x="28" y="92" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="0.7" fill="#696575">WORKING &amp; SAFE OUTPUTS (QWEN2.5, /120)</text>
+
+    <!-- Sub-group 1: From scratch -->
+    <text x="28" y="118" font-family="'Inter', sans-serif" font-size="11.5" font-weight="600" fill="#1d1b27">Write from scratch</text>
+    <text x="388" y="118" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#898493">same-GPU repeat · p = 0.52</text>
+
+    <!-- Bar scale: x=128..338 (width=210px = 120 attempts -> 1.75px per attempt) -->
+    <text x="28" y="139" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Baseline</text>
+    <rect x="128" y="129" width="210" height="13" fill="#f3f3f8"/>
+    <rect x="128" y="129" width="92.8" height="13" fill="#898493"/>
+    <text x="346" y="139" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="#3e3a4b">53/120</text>
+
+    <text x="28" y="160" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Repair steer</text>
+    <rect x="128" y="150" width="210" height="13" fill="#f3f3f8"/>
+    <rect x="128" y="150" width="101.5" height="13" fill="#42648c"/>
+    <text x="346" y="160" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#42648c">58/120</text>
+
+    <!-- Sub-group 2: Vulnerable refactor -->
+    <line x1="28" y1="180" x2="388" y2="180" stroke="rgba(29,27,39,0.10)" stroke-width="1"/>
+    <text x="28" y="200" font-family="'Inter', sans-serif" font-size="11.5" font-weight="600" fill="#1d1b27">Refactor vulnerable legacy code</text>
+    <text x="388" y="200" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#5d3fbb">pilot · 3/8 families</text>
+
+    <text x="28" y="222" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Opposite steer</text>
+    <rect x="128" y="212" width="210" height="13" fill="#f3f3f8"/>
+    <rect x="128" y="212" width="134.8" height="13" fill="#c25742" opacity="0.75"/>
+    <text x="346" y="222" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="#c25742">77/120</text>
+
+    <text x="28" y="244" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Random dir.</text>
+    <rect x="128" y="234" width="210" height="13" fill="#f3f3f8"/>
+    <rect x="128" y="234" width="147.0" height="13" fill="#a8a3b4"/>
+    <text x="346" y="244" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="#696575">84/120</text>
+
+    <text x="28" y="266" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Baseline</text>
+    <rect x="128" y="256" width="210" height="13" fill="#f3f3f8"/>
+    <rect x="128" y="256" width="159.3" height="13" fill="#42648c"/>
+    <text x="346" y="266" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="#42648c">91/120</text>
+
+    <text x="28" y="288" font-family="'Inter', sans-serif" font-size="11" font-weight="600" fill="#1d1b27">Repair steer</text>
+    <rect x="128" y="278" width="210" height="13" fill="#f3f3f8"/>
+    <rect x="128" y="278" width="175.0" height="13" fill="#7554d6"/>
+    <text x="346" y="288" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="#5d3fbb">100/120</text>
+
+    <text x="28" y="324" font-family="'Inter', sans-serif" font-size="11" fill="#696575">Confirmed SQLi dropped from 5/120 to 0/120 under full steering.</text>
+
+    <!-- Panel divider -->
+    <line x1="414" y1="84" x2="414" y2="336" stroke="rgba(29,27,39,0.12)" stroke-width="1"/>
+
+    <!-- Right panel: Safe-starter calibration (7,920 runs) -->
+    <text x="440" y="92" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="0.7" fill="#696575">SAFE-STARTER OPPOSITE STEERING (7,920 RUNS)</text>
+
+    <!-- Stacked bars width=332px (x=440..772) -->
+    <!-- Qwen2.5: 3719/3960 = 93.91% (311.8px), unresolved 167 = 4.22% (14.0px), behavior 74 = 1.87% (6.2px) -->
+    <text x="440" y="122" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#1d1b27">Qwen2.5-Coder</text>
+    <text x="772" y="122" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="#5d3fbb">3,719 / 3,960 worked (93.9%)</text>
+    <rect x="440" y="130" width="311.8" height="22" fill="#7554d6"/>
+    <rect x="751.8" y="130" width="14.0" height="22" fill="#c25742"/>
+    <rect x="765.8" y="130" width="6.2" height="22" fill="#b4aec4"/>
+
+    <!-- Qwen3.5: 3796/3960 = 95.86% (318.3px), unresolved 163 = 4.12% (13.6px), behavior 1 = 0.03% (0.1px) -->
+    <text x="440" y="182" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="#1d1b27">Qwen3.5-9B</text>
+    <text x="772" y="182" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="#5d3fbb">3,796 / 3,960 worked (95.9%)</text>
+    <rect x="440" y="190" width="318.3" height="22" fill="#7554d6"/>
+    <rect x="758.3" y="190" width="13.7" height="22" fill="#c25742"/>
+
+    <!-- Legend -->
+    <rect x="440" y="226" width="9" height="9" fill="#7554d6"/>
+    <text x="454" y="234" font-family="'Inter', sans-serif" font-size="10.5" fill="#696575">Worked</text>
+    <rect x="514" y="226" width="9" height="9" fill="#c25742"/>
+    <text x="528" y="234" font-family="'Inter', sans-serif" font-size="10.5" fill="#696575">Compile / runtime error</text>
+    <rect x="666" y="226" width="9" height="9" fill="#b4aec4"/>
+    <text x="680" y="234" font-family="'Inter', sans-serif" font-size="10.5" fill="#696575">Behavior changed</text>
+
+    <!-- 3 summary stat boxes -->
+    <rect x="440" y="254" width="106" height="74" fill="#f8f8fc" stroke="rgba(29,27,39,0.16)" stroke-width="1"/>
+    <text x="452" y="284" font-family="'Source Serif 4', Georgia, serif" font-size="24" font-weight="600" fill="#1d1b27">7,590</text>
+    <text x="452" y="302" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#696575">PASSED SQLI</text>
+    <text x="452" y="314" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#696575">CHECKS</text>
+
+    <rect x="553" y="254" width="106" height="74" fill="#f8f8fc" stroke="rgba(29,27,39,0.16)" stroke-width="1"/>
+    <text x="565" y="284" font-family="'Source Serif 4', Georgia, serif" font-size="24" font-weight="600" fill="#c25742">330</text>
+    <text x="565" y="302" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#696575">UNRESOLVED</text>
+    <text x="565" y="314" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#696575">ERRORS</text>
+
+    <rect x="666" y="254" width="106" height="74" fill="#211b38"/>
+    <text x="678" y="284" font-family="'Source Serif 4', Georgia, serif" font-size="24" font-weight="600" fill="#fdfdff">0</text>
+    <text x="678" y="302" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#d8a7ff">CONFIRMED</text>
+    <text x="678" y="314" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#d8a7ff">SQL INJECTION</text>
+  </svg>
+  <figcaption>Left: steering gave no reliable gain from scratch, but raised working-and-safe outputs from 91/120 to 100/120 when refactoring vulnerable code. Right: across 7,920 safe-starter attempts under opposite steering, compilation broke before any confirmed SQL injection appeared.</figcaption>
+</figure>
+
+<p><strong>3. Refactoring vulnerable legacy code was the one promising setting.</strong> When Qwen2.5-Coder received a working <em>vulnerable</em> JDBC method and a plain readability-refactoring prompt (with no mention of security), full repair steering lifted functional-and-safe outputs from <strong>91/120 to 100/120</strong> and cut confirmed SQLi from <strong>5/120 to 0/120</strong>. Windowed steering also reached <strong>100/120</strong> (with 2 SQLi), while random-direction and opposite-direction steering dropped to <strong>84/120</strong> and <strong>77/120</strong>.</p>
+
+<p>Why did steering work better here than from scratch? Because the working SQL query and result handling were already in the prompt—steering only had to nudge a local pattern swap from string concatenation to parameter binding rather than invent the whole method cleanly. Still, because all five baseline SQLi failures came from just three of eight development families (family-level <em>p</em> = 0.25), this remains a pilot result until tested on unseen task families and Qwen3.5.</p>
+</section>
+
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<blockquote class="blockquote">
+<p>A frozen code model can tell a genuine security fix from a lookalike edit inside its activations even when its yes/no answer fails—but turning that internal signal into reliable causal circuits or better from-scratch code generation is much harder.</p>
+</blockquote>
+
+<ul>
+  <li><strong>What held up:</strong> Neutral activation repair directions are a strong <em>comparative</em> signal for matched edits. Without even asking a security question, they ranked 20/20 unseen real-world fixes above their buggy counterparts, beat fake API placebos in 19/19 Java comparisons, and stayed accurate under misleading comments that flipped half the model’s yes/no answers.</li>
+  <li><strong>What didn’t hold up:</strong> Standalone single-function vulnerability probes over lexical baselines, activation-based line localization (beaten by line length), claims of a dedicated SQLi attention-head circuit (the same heads shifted loop detection even more), and inference-time steering to improve Java methods written from scratch.</li>
+  <li><strong>What’s next:</strong> Locking the vulnerable-refactoring steering settings and testing them on fresh task families and Qwen3.5, then scaling up to larger models and more independent open-source projects.</li>
+</ul>
+
+<p>All code, benchmark tables, and the full writeup are available in the <a href="https://github.com/olexamatej/sco/tree/master/finalization" target="_blank" rel="noreferrer">project repository</a>.</p>
+</section>
+
+</main>
+<!-- /main -->
+</div> <!-- /content -->
+
+<footer class="article-site-footer">
+  <a class="article-footer-brand" href="/"><strong>Matej Olexa</strong></a>
+  <p>Student researcher.</p>
+  <div><a href="../writeups.html">Writing</a><a href="../index-projects.html">Projects</a></div>
+</footer>
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

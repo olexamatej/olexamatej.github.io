@@ -3978,7 +3978,7 @@ main,
 
 .portfolio .overview-writing {
   display: grid;
-  grid-template-columns: 170px repeat(2, minmax(0, 1fr));
+  grid-template-columns: 170px repeat(3, minmax(0, 1fr));
   align-items: stretch;
   margin-top: 72px;
   border-block: 1px solid var(--line-strong);
@@ -4355,7 +4355,7 @@ main,
   }
 
   .portfolio .overview-writing {
-    grid-template-columns: 200px repeat(2, minmax(0, 1fr));
+    grid-template-columns: 200px repeat(3, minmax(0, 1fr));
     margin-top: 86px;
   }
 

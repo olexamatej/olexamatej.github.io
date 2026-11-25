@@ -1,105 +1,86 @@
 import React from 'react';
-import { BookOpen, Calendar, Clock, ArrowLeft } from 'lucide-react';
+import { ArrowUpRight, Calendar, Clock, FileText } from 'lucide-react';
+import { PageIntro, SiteFooter, SiteHeader } from './SiteChrome';
 
 const BLOG_POSTS = [
   {
+    id: 'code-model-security-repairs',
+    title: 'What Changes Inside a Code Model After a Security Fix?',
+    description: 'Comparing internal activations, yes/no verdicts, attention-head patching, and executable Java/H2 steering in frozen Qwen code models.',
+    date: 'November 2026',
+    readTime: '8 min read',
+    url: '/blogs/code-model-security-repairs.html',
+    category: 'LLM security',
+  },
+  {
     id: 'strategist',
     title: 'The Strategist',
-    description: 'HTB CyberApocalypse 2025 - Heap exploitation via off-by-one and Tcache poisoning',
+    description: 'Heap exploitation through an off-by-one vulnerability and tcache poisoning, unpacked step by step.',
     date: 'May 2025',
     readTime: '8 min read',
     url: '/blogs/strategist.html',
-    color: '#a855f7'
+    category: 'Heap exploitation',
   },
   {
     id: 'contractor',
     title: 'The Contractor',
-    description: 'HTB CyberApocalypse 2025 - Exploiting stack pointer corruption to bypass canaries',
+    description: 'Using stack pointer corruption to bypass canaries in a hardened 64-bit binary.',
     date: 'May 2025',
     readTime: '10 min read',
     url: '/blogs/contractor.html',
-    color: '#ec4899'
-  }
+    category: 'Binary exploitation',
+  },
 ];
-
-function NavLink({ href, children }) {
-  return (
-    <a 
-      href={href} 
-      className="text-slate-300 hover:text-emerald-400 transition-colors font-semibold"
-    >
-      {children}
-    </a>
-  );
-}
 
 function BlogCard({ post }) {
   return (
-    <a
-      href={post.url}
-      className="block p-4 rounded-lg border border-slate-800 bg-slate-900/50 hover:border-emerald-500/50 transition-colors"
-    >
-      <h3 className="text-lg font-medium text-slate-200 mb-2">{post.title}</h3>
-      <p className="text-slate-400 text-sm mb-3">
-        {post.description}
-      </p>
-      <div className="flex items-center gap-4 text-xs text-slate-500">
-        <div className="flex items-center gap-1">
-          <Calendar className="w-3 h-3" />
-          <span>{post.date}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <Clock className="w-3 h-3" />
-          <span>{post.readTime}</span>
-        </div>
+    <a href={post.url} className="article-card">
+      <div className="article-card-icon"><FileText size={22} /></div>
+      <div className="article-card-copy">
+        <span className="card-kicker">{post.category}</span>
+        <h2>{post.title}</h2>
+        <p>{post.description}</p>
       </div>
+      <div className="article-card-meta">
+        <span><Calendar size={14} /> {post.date}</span>
+        <span><Clock size={14} /> {post.readTime}</span>
+      </div>
+      <ArrowUpRight className="article-card-arrow" size={21} />
     </a>
   );
 }
 
 export default function Blogs() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200">
-      {/* Navigation */}
-      <div className="max-w-3xl mx-auto px-6 py-20">
-        <nav className="mb-12 flex gap-6">
-          <NavLink href="/">Home</NavLink>
-          <NavLink href="/index-blogs.html">Blog</NavLink>
-          <NavLink href="/writeups.html">CTF Writeups</NavLink>
-          <NavLink href="/index-projects.html">Projects</NavLink>
-        </nav>
+    <div className="portfolio inner-page selection:bg-violet-300 selection:text-violet-950">
+      <div className="ambient ambient-one" aria-hidden="true" />
+      <SiteHeader active="articles" />
 
-        {/* Content */}
-        <div className="mb-16">
-          <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
-            <span className="text-emerald-400">#</span> Blog Posts
-          </h2>
-          <p className="text-slate-400 mb-8">
-            More in-depth blog posts about CTF writeups or whatever I feel like writing about.
-          </p>
+      <main className="page-shell page-main">
+        <PageIntro
+          eyebrow="Articles"
+          count={`${BLOG_POSTS.length} articles`}
+          title="Longer technical notes."
+          description="Research notes on code model security alongside detailed Cyber Apocalypse exploit walkthroughs."
+        />
 
-          {/* Blog Posts */}
-          <div className="space-y-4">
-            {BLOG_POSTS.map(post => (
-              <BlogCard key={post.id} post={post} />
-            ))}
+        <section className="article-list">
+          {BLOG_POSTS.map((post) => <BlogCard key={post.id} post={post} />)}
+        </section>
+
+        <aside className="archive-cta">
+          <div>
+            <span className="card-kicker">CTF archive</span>
+            <h2>Looking for shorter writeups?</h2>
+            <p>Browse my notes from picoCTF, pwnable.kr, LACTF, and webhacking.kr.</p>
           </div>
-        </div>
-
-        {/* Link to CTF Writeups */}
-        <div className="p-4 rounded-lg border border-slate-800 bg-slate-900/50">
-          <h3 className="font-medium text-slate-200 mb-2">Looking for CTF Writeups?</h3>
-          <p className="text-slate-400 text-sm mb-3">
-            Check much shorter, simpler CTF writeups!
-          </p>
-          <a 
-            href="/writeups.html"
-            className="text-emerald-400 hover:underline text-sm font-medium"
-          >
-            Browse CTF Writeups →
+          <a className="button button-primary" href="/writeups.html">
+            Open the archive <ArrowUpRight size={18} />
           </a>
-        </div>
-      </div>
+        </aside>
+      </main>
+
+      <SiteFooter />
     </div>
   );
 }
