@@ -11,6 +11,15 @@ import { PageIntro, SiteFooter, SiteHeader } from './SiteChrome';
 
 const ARTICLES = [
   {
+    id: 'finger-vein-recognition',
+    title: 'When Vision Transformers Help Finger-Vein Recognition',
+    description: 'What 81 training runs revealed about pretraining, tokenization, occlusion, and unknown-finger rejection in CNNs and vision transformers.',
+    date: 'November 2026',
+    readTime: '11 min read',
+    url: '/blogs/finger-vein-recognition.html',
+    category: 'Computer vision',
+  },
+  {
     id: 'code-model-security-repairs',
     title: 'What Changes Inside a Code Model After a Security Fix?',
     description: 'Comparing internal activations, yes/no verdicts, attention-head patching, and executable Java/H2 steering in frozen Qwen code models.',
