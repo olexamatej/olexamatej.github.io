@@ -1,6 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
-  ArrowUpRight,
   ChevronDown,
   Github,
   Linkedin,
@@ -47,10 +46,13 @@ export function SiteHeader({ active }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const contactMenuId = useId();
+  const mobileMenuId = useId();
+  const menuButtonRef = useRef(null);
+  const contactButtonRef = useRef(null);
   const contactMenuRef = useRef(null);
 
   useEffect(() => {
-    if (!contactOpen) return undefined;
+    if (!contactOpen && !menuOpen) return undefined;
 
     const closeOnOutsideClick = (event) => {
       if (!contactMenuRef.current?.contains(event.target)) {
@@ -58,19 +60,24 @@ export function SiteHeader({ active }) {
       }
     };
     const closeOnEscape = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key !== 'Escape') return;
+      if (contactOpen) {
         setContactOpen(false);
+        contactButtonRef.current?.focus();
+      } else {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
 
-    document.addEventListener('pointerdown', closeOnOutsideClick);
+    if (contactOpen) document.addEventListener('pointerdown', closeOnOutsideClick);
     document.addEventListener('keydown', closeOnEscape);
 
     return () => {
       document.removeEventListener('pointerdown', closeOnOutsideClick);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [contactOpen]);
+  }, [contactOpen, menuOpen]);
 
   return (
     <header className="site-header">
@@ -97,6 +104,7 @@ export function SiteHeader({ active }) {
 
         <div className="contact-popover-wrap" ref={contactMenuRef}>
           <button
+            ref={contactButtonRef}
             className="nav-contact"
             type="button"
             aria-haspopup="dialog"
@@ -132,7 +140,6 @@ export function SiteHeader({ active }) {
                         <strong>{label}</strong>
                         <small>{detail}</small>
                       </span>
-                      <ArrowUpRight size={14} />
                     </a>
                   );
                 })}
@@ -142,6 +149,8 @@ export function SiteHeader({ active }) {
         </div>
 
         <button
+          ref={menuButtonRef}
+          aria-controls={mobileMenuId}
           className="menu-button"
           type="button"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -156,10 +165,15 @@ export function SiteHeader({ active }) {
       </nav>
 
       {menuOpen && (
-        <div className="mobile-menu page-shell">
+        <nav id={mobileMenuId} className="mobile-menu page-shell" aria-label="Mobile navigation">
           {navigation.map((item) => (
-            <a key={item.label} href={item.href} onClick={() => setMenuOpen(false)}>
-              {item.label} <ArrowUpRight size={16} />
+            <a
+              key={item.label}
+              href={item.href}
+              aria-current={active === item.label.toLowerCase() ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
             </a>
           ))}
           <span className="mobile-menu-label">Contact</span>
@@ -178,7 +192,7 @@ export function SiteHeader({ active }) {
               </a>
             );
           })}
-        </div>
+        </nav>
       )}
     </header>
   );
@@ -217,16 +231,13 @@ export function SiteFooter() {
   );
 }
 
-export function PageIntro({ eyebrow, title, description, count, action }) {
+export function PageIntro({ title, description, count, action }) {
   return (
     <header className="page-intro">
-      <div className="page-intro-kicker">
-        <span>{eyebrow}</span>
-        {count && <small>{count}</small>}
-      </div>
       <div className="page-intro-copy">
         <h1>{title}</h1>
         <p>{description}</p>
+        {count && <small className="page-intro-count">{count}</small>}
       </div>
       {action && <div className="page-intro-action">{action}</div>}
     </header>

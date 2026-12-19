@@ -1,14 +1,10 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
-import Writeups from './Writeups.jsx'
-import './index.css'
-
-// Check if we're on the writeups page
-const isWriteupsPage = window.location.pathname.includes('/writeups');
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App.jsx';
+import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    {isWriteupsPage ? <Writeups /> : <App />}
+    <App />
   </React.StrictMode>,
-)
+);

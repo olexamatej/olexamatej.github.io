@@ -5,6 +5,8 @@ node_modules/
 public/blogs/
 public/site_libs/
 public/styles.css
+public/cv_olexa.pdf
+public/.nojekyll
 
 # Old Quarto files (no longer used)
 /.quarto/

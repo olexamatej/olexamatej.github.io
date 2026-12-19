@@ -39,7 +39,6 @@ export const CHALLENGE_DIRECTORY_MAP = {
   'lactf2025-ispy': 'iSpy',
   'lactf2025-mavs-fan': 'mavs-fan',
   'lactf2025-purell': 'purell',
-  'lactf2025-state-change': 'state-change',
   
   // pwnable.kr
   'pwnable-kr-blackjack': 'blackjack',

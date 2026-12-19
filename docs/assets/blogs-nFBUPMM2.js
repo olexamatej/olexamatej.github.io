@@ -1,1 +1,0 @@
-import{c as e,j as t,R as r}from"./index-C-WBTern.js";import{W as o}from"./Writeups-_ptPTU9i.js";e.createRoot(document.getElementById("root")).render(t.jsx(r.StrictMode,{children:t.jsx(o,{})}));

@@ -10,7 +10,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'docs',
-    emptyOutDir: false,
+    emptyOutDir: true,
     rollupOptions: {
       input: {
         main: 'index.html',

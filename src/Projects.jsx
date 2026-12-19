@@ -1,27 +1,21 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, FileText, Filter, Github } from 'lucide-react';
+import { FileText, Filter, Github } from 'lucide-react';
 import projectsConfig from '../projects-config.json';
 import { PageIntro, SiteFooter, SiteHeader } from './SiteChrome';
 
 function ProjectCard({ project }) {
+  const featured = project.featured || project.isThesis;
   return (
     <a
-      className={`archive-card ${project.isThesis ? 'archive-card-featured' : ''}`}
+      className={`archive-card ${featured ? 'archive-card-featured' : ''}`}
       href={project.url}
       target="_blank"
       rel="noreferrer"
     >
-      <div className="archive-card-top">
-        <span>{project.isThesis ? 'Research project' : 'Project'}</span>
-        <ArrowUpRight size={20} />
-      </div>
-
-      <div className="archive-title-row">
-        <div>
-          {project.isThesis && <span className="featured-label">Featured research</span>}
-          <h2>{project.displayName}</h2>
-        </div>
-      </div>
+      <span className="archive-card-top">
+        {featured ? 'Featured research project' : 'Project'}
+      </span>
+      <h2>{project.displayName}</h2>
 
       <p>{project.description}</p>
 
@@ -45,18 +39,16 @@ export default function Projects() {
 
   return (
     <div className="portfolio inner-page selection:bg-violet-300 selection:text-violet-950">
-      <div className="ambient ambient-one" aria-hidden="true" />
       <SiteHeader active="projects" />
 
       <main className="page-shell page-main">
         <PageIntro
-          eyebrow="Projects"
           count={`${projectsConfig.projects.length} projects`}
-          title="Projects."
+          title="Projects"
           description="Research, university work, and hackathon builds."
           action={(
             <div className="page-action-links">
-              <a className="button button-secondary" href="/writeups.html">
+              <a className="button button-secondary" href="/writeups.html#ctf-collections">
                 <FileText size={18} /> CTF writeups
               </a>
               <a className="button button-secondary" href="https://github.com/olexamatej" target="_blank" rel="noreferrer">
@@ -71,6 +63,7 @@ export default function Projects() {
           <div className="filter-list">
             <button
               type="button"
+              aria-pressed={selectedCategory === 'all'}
               className={selectedCategory === 'all' ? 'active' : ''}
               onClick={() => setSelectedCategory('all')}
             >
@@ -82,6 +75,7 @@ export default function Projects() {
                 <button
                   type="button"
                   key={key}
+                  aria-pressed={selectedCategory === key}
                   className={selectedCategory === key ? 'active' : ''}
                   onClick={() => setSelectedCategory(key)}
                 >

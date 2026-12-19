@@ -3,22 +3,124 @@
     {
       "id": "latium-rome-editing",
       "name": "Latium",
-      "displayName": "Latium (ROME Model Editing)",
-      "description": "Implementation of the ROME model-editing method with active research on LLM integrity and adversarial robustness.",
-      "technologies": ["Python", "PyTorch", "LLM", "Model Editing", "ROME"],
-      "categories": ["Machine Learning", "Security"],
-      "url": "https://github.com/Security-FIT/Latium",
-      "icon": "🧠"
+      "displayName": "Latium",
+      "featured": true,
+      "description": "Open-source framework for causal tracing, ROME and MEMIT fact editing, and reference-free detection of edits from language model weights.",
+      "technologies": ["Python", "PyTorch", "LLM Forensics", "Causal Tracing", "ROME", "MEMIT"],
+      "categories": ["AI & ML", "Security"],
+      "url": "https://github.com/Security-FIT/Latium"
     },
     {
       "id": "ble-monitoring-thesis",
       "name": "monitoring-bluetooth-low-energy",
       "displayName": "BLE Monitoring System",
-      "description": "Complete BLE monitoring research implementation with source code, thesis materials, and neural network detection methods (MLP and 1D CNN) for real-time BLE connection detection.",
-      "technologies": ["ESP32", "Machine Learning", "Neural Networks", "IoT Security", "Python", "C"],
-      "categories": ["Embedded Systems", "Security", "Machine Learning"],
-      "url": "https://github.com/olexamatej/monitoring-bluetooth-low-energy",
-      "icon": "📡"
+      "featured": true,
+      "isThesis": true,
+      "description": "Distributed ESP32 probes and PyTorch models (MLP and 1D CNN) detect BLE connections with a 96% F1 score. BSc thesis, grade A. Jiří Kunovský Award & Professional Recognition at EXCEL@FIT 2025.",
+      "technologies": ["ESP32", "PyTorch", "BLE", "IoT Security", "Python", "C"],
+      "categories": ["AI & ML", "Security", "Embedded & Networking"],
+      "url": "https://github.com/olexamatej/monitoring-bluetooth-low-energy"
+    },
+    {
+      "id": "code-model-security-repairs",
+      "name": "code-model-security-repairs",
+      "displayName": "Code Model Security Repairs",
+      "featured": true,
+      "description": "A study of how security repairs affect frozen Qwen code models, using activation shifts, attention-head controls and executable Java/H2 tests to evaluate steering.",
+      "technologies": ["Qwen", "Interpretability", "Java", "H2"],
+      "categories": ["AI & ML", "Security"],
+      "url": "https://github.com/olexamatej/code-model-security-repairs"
+    },
+    {
+      "id": "finger-vein-identification",
+      "name": "finger-vein-identification",
+      "displayName": "Finger-Vein Identification",
+      "featured": true,
+      "description": "81-run biometric study comparing ConvNeXt-Femto, DeiT-Tiny, and SHViT-S1 on near-infrared finger-vein scans, occlusion robustness, open-set rejection, and GPU latency.",
+      "technologies": ["Python", "PyTorch", "Vision Transformers", "Computer Vision"],
+      "categories": ["AI & ML", "Security"],
+      "url": "https://github.com/olexamatej/finger-vein-identification"
+    },
+    {
+      "id": "clocktower-lab",
+      "name": "Clocktower-Lab",
+      "displayName": "Clocktower Lab",
+      "description": "Blood on the Clocktower simulator for comparing how AI models argue, bluff, and deceive, with deterministic offline replay and browser UI.",
+      "technologies": ["Python", "LLMs", "Multi-Agent"],
+      "categories": ["AI & ML"],
+      "url": "https://github.com/olexamatej/Clocktower-Lab"
+    },
+    {
+      "id": "second-foundation-quant-2026",
+      "name": "second-foundation-quant",
+      "displayName": "Second Foundation Quant (2026)",
+      "description": "Electricity-market spread forecasting and automated trading bot with settlement replay dashboard. Placed 2nd overall in Prague (2026).",
+      "technologies": ["Python", "Forecasting", "Quant"],
+      "categories": ["Hackathons & Quant", "AI & ML"],
+      "url": "https://github.com/olexamatej/second-foundation-quant"
+    },
+    {
+      "id": "qminers-arena",
+      "name": "qminers-templated",
+      "displayName": "Qminers Arena",
+      "description": "Queue-aware algorithmic market-making strategies with a Cython/C++ accelerated order-book replay simulator (5th / 61 teams).",
+      "technologies": ["Python", "Cython", "C++"],
+      "categories": ["Hackathons & Quant", "Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/qminers-templated"
+    },
+    {
+      "id": "aurakeeper",
+      "name": "aurakeeper",
+      "displayName": "AuraKeeper",
+      "description": "Self-deployable agentic runtime error-to-patch platform with incident capture, sandboxed reproduction, and test-verified promotion (Codex Hackathon Vienna, 8th / 80).",
+      "technologies": ["TypeScript", "Agents", "CLI"],
+      "categories": ["Hackathons & Quant", "AI & ML", "Web & Apps"],
+      "url": "https://github.com/olexamatej/aurakeeper"
+    },
+    {
+      "id": "agi-harness",
+      "name": "AGI",
+      "displayName": "AGI — Autonomous Issue-to-PR Harness",
+      "description": "TypeScript coding-agent orchestration harness coordinating GitHub issue intake, bounded worker execution, automated PR review, and runtime logging.",
+      "technologies": ["TypeScript", "Agents", "GitHub"],
+      "categories": ["AI & ML", "Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/AGI"
+    },
+    {
+      "id": "agentic-knowhow",
+      "name": "agentic-knowhow",
+      "displayName": "Agentic Know-how Workshop",
+      "description": "Hands-on coding-agent workshop featuring interactive Quartz slides, offline patch exercises, and test-driven agent demos.",
+      "technologies": ["AI Agents", "Workshop", "Quartz"],
+      "categories": ["AI & ML"],
+      "url": "https://github.com/olexamatej/agentic-knowhow"
+    },
+    {
+      "id": "galactic-exchange",
+      "name": "second-foundation",
+      "displayName": "Real-Time Energy Market",
+      "description": "Concurrent energy trading exchange built in Go in 24 hours. Our team placed second at the 2025 Second Foundation hackathon.",
+      "technologies": ["Go", "Concurrency"],
+      "categories": ["Hackathons & Quant", "Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/second-foundation"
+    },
+    {
+      "id": "bsec-2026",
+      "name": "bsec-2026",
+      "displayName": "Multi-Agent Content Platform",
+      "description": "12-hour sprint multi-agent editorial workflow that turns a short brief into publish-ready outputs for YouTube, Instagram, and TikTok, with research enrichment and a tool-calling assistant.",
+      "technologies": ["Multi-Agent AI", "TypeScript", "Next.js"],
+      "categories": ["Hackathons & Quant", "AI & ML", "Web & Apps"],
+      "url": "https://github.com/olexamatej/bsec-2026"
+    },
+    {
+      "id": "pillgaze-rakathon",
+      "name": "rakathon",
+      "displayName": "PillGaze (Rakathon)",
+      "description": "Oncology patient PWA and clinician interface with RapidOCR and Czech medicines catalog matching (2nd in category, Rakathon 2026).",
+      "technologies": ["JavaScript", "Python", "Rust", "OCR"],
+      "categories": ["Hackathons & Quant", "AI & ML", "Web & Apps"],
+      "url": "https://github.com/olexamatej/rakathon"
     },
     {
       "id": "ble-ard-dataset",
@@ -26,89 +128,98 @@
       "displayName": "BLE-ARD Dataset",
       "description": "Dataset for BLE security research and machine learning evaluation used in BLE monitoring research workflows.",
       "technologies": ["Dataset", "Machine Learning", "BLE", "Security Research"],
-      "categories": ["Machine Learning", "Security"],
-      "url": "https://github.com/olexamatej/BLE-ARD",
-      "icon": "🧪"
+      "categories": ["AI & ML", "Security", "Embedded & Networking"],
+      "url": "https://github.com/hujon/ble-ard"
     },
     {
-      "id": "bsec-2026",
-      "name": "bsec-2026",
-      "displayName": "BSEC 2026 Editorial AI",
-      "description": "12-hour sprint multi-agent editorial workflow that turns a short brief into publish-ready outputs for YouTube, Instagram, and TikTok, with research enrichment and a tool-calling assistant.",
-      "technologies": ["Multi-Agent AI", "Content Generation", "Web Application"],
-      "categories": ["Web Application", "Competition", "Machine Learning"],
-      "url": "https://github.com/olexamatej/bsec-2026",
-      "icon": "📰"
+      "id": "pds-tcp-quic-benchmark",
+      "name": "pds-tcp-quic-benchmark",
+      "displayName": "TCP & QUIC Transport Benchmark (PDS)",
+      "description": "Reproducible Mininet benchmark comparing TCP Reno, CUBIC, BBR, and QUIC under Wi-Fi, satellite delay, and bufferbloat.",
+      "technologies": ["Python", "Mininet", "QUIC", "Docker"],
+      "categories": ["Embedded & Networking", "Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/pds-tcp-quic-benchmark"
+    },
+    {
+      "id": "cpp-autodiff",
+      "name": "cpp-autodiff",
+      "displayName": "Scalar C++ Autodiff",
+      "description": "Scalar reverse-mode automatic differentiation engine written from scratch in modern C++17.",
+      "technologies": ["C++17", "Autodiff"],
+      "categories": ["AI & ML", "Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/cpp-autodiff"
+    },
+    {
+      "id": "cpp-allocator-demo",
+      "name": "cpp-allocator-demo",
+      "displayName": "C++17 Custom Allocator Demo",
+      "description": "Minimal header-only C++17 allocator implementation integrated with std::vector.",
+      "technologies": ["C++17", "Memory Management"],
+      "categories": ["Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/cpp-allocator-demo"
+    },
+    {
+      "id": "let-it-roll-planner",
+      "name": "let-it-roll-planner",
+      "displayName": "Let It Roll Lineup Planner",
+      "description": "Unofficial Let It Roll festival lineup and conflict-free schedule planner with act ratings and optional Last.fm import.",
+      "technologies": ["TypeScript", "Next.js", "React"],
+      "categories": ["Web & Apps"],
+      "url": "https://github.com/olexamatej/let-it-roll-planner"
+    },
+    {
+      "id": "advanced-information-systems",
+      "name": "advanced-information-systems",
+      "displayName": "Library Information System",
+      "description": "Team full-stack library management platform built with ASP.NET Core, Next.js, PostgreSQL, and MinIO.",
+      "technologies": ["C#", "ASP.NET Core", "Next.js", "PostgreSQL", "MinIO"],
+      "categories": ["Web & Apps"],
+      "url": "https://github.com/olexamatej/advanced-information-systems"
+    },
+    {
+      "id": "haskell-shenanigans",
+      "name": "haskell-shenanigans",
+      "displayName": "Haskell Shenanigans (FLP)",
+      "description": "Haskell CLI test runner for SOL26 parser and interpreter suites, built for FIT BUT's Functional and Logic Programming course.",
+      "technologies": ["Haskell", "Cabal"],
+      "categories": ["Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/haskell-shenanigans"
+    },
+    {
+      "id": "ipp-ippcode24-parser-interpreter",
+      "name": "ipp-ippcode24-parser-interpreter",
+      "displayName": "IPPcode24 Parser & Interpreter (IPP)",
+      "description": "Python static parser and PHP interpreter for the IPPcode24 language, built for FIT BUT.",
+      "technologies": ["Python", "PHP", "XML"],
+      "categories": ["Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/ipp-ippcode24-parser-interpreter"
+    },
+    {
+      "id": "iss-ecg-signal-analysis",
+      "name": "iss-ecg-signal-analysis",
+      "displayName": "ECG Signal Analysis (ISS)",
+      "description": "Digital signal processing notebook covering ECG filtering, QRS complex detection, and R-R interval analysis.",
+      "technologies": ["Python", "DSP", "Jupyter"],
+      "categories": ["AI & ML", "Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/iss-ecg-signal-analysis"
+    },
+    {
+      "id": "git-notifier",
+      "name": "git-notifier",
+      "displayName": "Git Notifier",
+      "description": "Lightweight Python CLI that watches local and remote Git branches and plays configurable alerts on new commits.",
+      "technologies": ["Python", "CLI", "Git"],
+      "categories": ["Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/git-notifier"
     },
     {
       "id": "imap-client",
       "name": "isa-imap-client",
       "displayName": "IMAP Client with TLS",
       "description": "IMAP client implementing RFC3501 protocol for downloading emails with SSL/TLS encryption, certificate verification, and selective message fetching.",
-      "technologies": ["C++", "Networking", "Security"],
-      "categories": ["Networking", "Security"],
-      "url": "https://github.com/olexamatej/isa-imap-client",
-      "icon": "📧"
-    },
-    {
-      "id": "robot-simulation",
-      "name": "icp",
-      "displayName": "2D Robot Simulation",
-      "description": "Interactive mobile robot simulator with autonomous and remote-controlled navigation. Drag-and-drop map creation, obstacle avoidance, and customizable robot parameters.",
-      "technologies": ["C++", "Qt5"],
-      "categories": ["Simulation", "Systems Programming"],
-      "url": "https://github.com/olexamatej/robot-simulation",
-      "icon": "🤖"
-    },
-    {
-      "id": "galactic-exchange",
-      "name": "second-foundation",
-      "displayName": "Galactic Exchange",
-      "description": "High-performance trading exchange system built in 24 hours. Secured 2nd place in Second Foundation hackathon with CTF-like format. Focused on throughput optimization and state persistence.",
-      "technologies": ["Go", "High Performance"],
-      "categories": ["Systems Programming", "Competition"],
-      "url": "https://github.com/olexamatej/second-foundation",
-      "icon": "🏆"
-    },
-    {
-      "id": "cancer-simulation",
-      "name": "CAncer-simulation",
-      "displayName": "Cancer Growth Simulation",
-      "description": "Cellular automaton model simulating tumor growth dynamics. Implements the Valentim et al. model, visualizing cancer cell proliferation over time.",
-      "technologies": ["C++", "Python"],
-      "categories": ["Simulation", "Systems Programming"],
-      "url": "https://github.com/olexamatej/CAncer-simulation",
-      "icon": "🦠"
-    },
-    {
-      "id": "art-school-equipment",
-      "name": "iis",
-      "displayName": "Art School Equipment Management",
-      "description": "Equipment borrowing management system for art school studios with complete access control, workflow automation, and MySQL backend.",
-      "technologies": ["TypeScript", "SvelteKit", "MySQL"],
-      "categories": ["Information System", "Web Application"],
-      "url": "https://github.com/olexamatej/iis",
-      "icon": "🎨"
-    },
-    {
-      "id": "blackjack-multiplayer",
-      "name": "ITU",
-      "displayName": "Multiplayer Blackjack",
-      "description": "Real-time multiplayer blackjack with live state synchronization, dynamic player management, and complete game logic implementation.",
-      "technologies": ["TypeScript", "SvelteKit", "Node.js", "WebSocket"],
-      "categories": ["Web Application"],
-      "url": "https://github.com/olexamatej/ITU",
-      "icon": "🃏"
-    },
-    {
-      "id": "esp32-led-controller",
-      "name": "IMP",
-      "displayName": "ESP32 LED Controller",
-      "description": "LED control system with web interface for ESP32. Multiple RGB animation modes, programmable sequences, and mobile-responsive interface with FreeRTOS.",
-      "technologies": ["C", "ESP32", "FreeRTOS"],
-      "categories": ["Embedded Systems", "IoT"],
-      "url": "https://github.com/olexamatej/IMP",
-      "icon": "💡"
+      "technologies": ["C++", "Networking", "TLS"],
+      "categories": ["Embedded & Networking", "Security"],
+      "url": "https://github.com/olexamatej/isa-imap-client"
     },
     {
       "id": "packet-sniffer",
@@ -116,9 +227,8 @@
       "displayName": "Network Packet Sniffer",
       "description": "Packet sniffer using PCAP library supporting TCP, UDP, ARP, ICMP, IGMP, MLD, and NDP protocols with flexible filtering and IPv4/IPv6 support.",
       "technologies": ["C++", "PCAP"],
-      "categories": ["Networking", "Security"],
-      "url": "https://github.com/olexamatej/ipk-packet-sniffer",
-      "icon": "🔍"
+      "categories": ["Embedded & Networking", "Security"],
+      "url": "https://github.com/olexamatej/ipk-packet-sniffer"
     },
     {
       "id": "ipk-chat-client",
@@ -126,9 +236,62 @@
       "displayName": "IPK24-CHAT Client",
       "description": "Chat client with dual TCP/UDP support and multi-threaded architecture with configurable timeouts and retransmission.",
       "technologies": ["C++"],
-      "categories": ["Networking", "Systems Programming"],
-      "url": "https://github.com/olexamatej/ipk-chat-client",
-      "icon": "💬"
+      "categories": ["Embedded & Networking", "Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/ipk-chat-client"
+    },
+    {
+      "id": "esp32-led-controller",
+      "name": "IMP",
+      "displayName": "ESP32 LED Controller",
+      "description": "LED control system with web interface for ESP32. Multiple RGB animation modes, programmable sequences, and mobile-responsive interface with FreeRTOS.",
+      "technologies": ["C", "ESP32", "FreeRTOS"],
+      "categories": ["Embedded & Networking"],
+      "url": "https://github.com/olexamatej/IMP"
+    },
+    {
+      "id": "robot-simulation",
+      "name": "icp",
+      "displayName": "2D Robot Simulation",
+      "description": "Interactive mobile robot simulator with autonomous and remote-controlled navigation. Drag-and-drop map creation, obstacle avoidance, and customizable robot parameters.",
+      "technologies": ["C++", "Qt5"],
+      "categories": ["Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/robot-simulation"
+    },
+    {
+      "id": "cancer-simulation",
+      "name": "CAncer-simulation",
+      "displayName": "Cancer Growth Simulation",
+      "description": "Cellular automaton model simulating tumor growth dynamics. Implements the Valentim et al. model, visualizing cancer cell proliferation over time.",
+      "technologies": ["C++", "Python"],
+      "categories": ["Systems & Low-Level"],
+      "url": "https://github.com/olexamatej/CAncer-simulation"
+    },
+    {
+      "id": "slav-racing",
+      "name": "SlavRacing",
+      "displayName": "SlavRacing",
+      "description": "Unity racing game featuring Eastern European cars, vehicle customization, and time trials.",
+      "technologies": ["C#", "Unity"],
+      "categories": ["Web & Apps"],
+      "url": "https://github.com/olexamatej/SlavRacing"
+    },
+    {
+      "id": "art-school-equipment",
+      "name": "iis",
+      "displayName": "Art School Equipment Management",
+      "description": "Equipment borrowing management system for art school studios with complete access control, workflow automation, and MySQL backend.",
+      "technologies": ["TypeScript", "SvelteKit", "MySQL"],
+      "categories": ["Web & Apps"],
+      "url": "https://github.com/olexamatej/iis"
+    },
+    {
+      "id": "blackjack-multiplayer",
+      "name": "ITU",
+      "displayName": "Multiplayer Blackjack",
+      "description": "Real-time multiplayer blackjack with live state synchronization, dynamic player management, and complete game logic implementation.",
+      "technologies": ["TypeScript", "SvelteKit", "Node.js", "WebSocket"],
+      "categories": ["Web & Apps"],
+      "url": "https://github.com/olexamatej/ITU"
     },
     {
       "id": "bsec-2025",
@@ -136,61 +299,34 @@
       "displayName": "Personal Finance Gamification",
       "description": "Personal financial management web application with gamification features. Built for BSEC hackathon CODE IT! Challenge, focused on creating engaging user experience for financial tracking.",
       "technologies": ["TypeScript", "Next.js", "tRPC", "Prisma"],
-      "categories": ["Web Application", "Competition"],
-      "url": "https://github.com/TheRamsay/bsec-2025",
-      "icon": "💰"
+      "categories": ["Hackathons & Quant", "Web & Apps"],
+      "url": "https://github.com/TheRamsay/bsec-2025"
     }
   ],
   "categories": {
-    "Simulation": {
-      "label": "Simulation",
-      "color": "#8b5cf6",
-      "icon": "🔬"
-    },
-    "Embedded Systems": {
-      "label": "Embedded Systems",
-      "color": "#f59e0b",
-      "icon": "🔌"
-    },
-    "Networking": {
-      "label": "Networking",
-      "color": "#3b82f6",
-      "icon": "🌐"
-    },
-    "Web Application": {
-      "label": "Web Application",
-      "color": "#10b981",
-      "icon": "🌍"
-    },
-    "Information System": {
-      "label": "Information System",
-      "color": "#06b6d4",
-      "icon": "🗄️"
+    "AI & ML": {
+      "label": "AI & ML",
+      "color": "#7554d6"
     },
     "Security": {
       "label": "Security",
-      "color": "#ef4444",
-      "icon": "🔒"
+      "color": "#ef4444"
     },
-    "Systems Programming": {
-      "label": "Systems Programming",
-      "color": "#6366f1",
-      "icon": "⚙️"
+    "Hackathons & Quant": {
+      "label": "Hackathons & Quant",
+      "color": "#f97316"
     },
-    "Machine Learning": {
-      "label": "Machine Learning",
-      "color": "#ec4899",
-      "icon": "🤖"
+    "Systems & Low-Level": {
+      "label": "Systems & Low-Level",
+      "color": "#6366f1"
     },
-    "IoT": {
-      "label": "IoT",
-      "color": "#14b8a6",
-      "icon": "📱"
+    "Embedded & Networking": {
+      "label": "Embedded & Networking",
+      "color": "#3b82f6"
     },
-    "Competition": {
-      "label": "Competition",
-      "color": "#f97316",
-      "icon": "🏁"
+    "Web & Apps": {
+      "label": "Web & Apps",
+      "color": "#10b981"
     }
   }
 }
