@@ -134,10 +134,11 @@ const hackathons = [
     detail: 'Nationwide AI hackathon against cancer · October 2026',
     href: 'https://www.rakathon.cz/',
   },
+  { name: 'Second Foundation Quant Hackathon (2026)', result: '2nd place' },
   { name: 'Codex Hackathon', result: '8th / 80 teams' },
   { name: 'BSEC 2026', result: 'Winner' },
   { name: 'BSEC 2025', result: 'Winner' },
-  { name: 'Second Foundation', result: '2nd place' },
+  { name: 'Second Foundation (2025)', result: '2nd place' },
 ];
 
 function App() {
