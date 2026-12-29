@@ -172,7 +172,7 @@ const experience = [
         <PortfolioLink href="https://excel.fit.vutbr.cz/2025/vysledky/#oceneni-odbornou-verejnosti-cena-jiriho-kunovskeho">
           Jiří Kunovský Award
         </PortfolioLink>{' '}
-        at EXCEL@FIT 2025 for this work. We’re preparing a journal paper on our findings.
+        at EXCEL@FIT 2025 for this work. We’re <strong>preparing a journal paper</strong> on our findings.
       </>
     ),
     talks: [santaCrypt],
