@@ -5,7 +5,7 @@
       "name": "Latium",
       "displayName": "Latium",
       "featured": true,
-      "description": "Open-source framework for causal tracing, ROME and MEMIT fact editing, and reference-free detection of edits from language model weights.",
+      "description": "Open-source toolkit for causal tracing, editing facts with ROME and MEMIT, and studying whether those edits leave detectable traces in language model weights.",
       "technologies": ["Python", "PyTorch", "LLM Forensics", "Causal Tracing", "ROME", "MEMIT"],
       "categories": ["AI & ML", "Security"],
       "url": "https://github.com/Security-FIT/Latium"
@@ -16,7 +16,7 @@
       "displayName": "BLE Monitoring System",
       "featured": true,
       "isThesis": true,
-      "description": "Distributed ESP32 probes and PyTorch models (MLP and 1D CNN) detect BLE connections with a 96% F1 score. BSc thesis, grade A. Jiří Kunovský Award & Professional Recognition at EXCEL@FIT 2025.",
+      "description": "My 1D CNN detected BLE connections from packet timing with 96.3% F1 across device types. The baseline, a single-interval MLP from prior work by Hujňák et al., scored 69.9% F1. BSc thesis (A), Jiří Kunovský Award at EXCEL@FIT 2025.",
       "technologies": ["ESP32", "PyTorch", "BLE", "IoT Security", "Python", "C"],
       "categories": ["AI & ML", "Security", "Embedded & Networking"],
       "url": "https://github.com/olexamatej/monitoring-bluetooth-low-energy"
@@ -53,9 +53,9 @@
     {
       "id": "second-foundation-quant-2026",
       "name": "second-foundation-quant",
-      "displayName": "Second Foundation Quant (2026)",
-      "description": "Electricity-market spread forecasting and automated trading bot with settlement replay dashboard. Placed 2nd overall in Prague (2026).",
-      "technologies": ["Python", "Forecasting", "Quant"],
+      "displayName": "Second Foundation Quant",
+      "description": "Our bot forecast the gap between day-ahead and realized electricity prices in a simulated market. We built Strategy Lab to compare strategies and review hourly trades. 2nd place in Prague, 2026.",
+      "technologies": ["Python", "React", "TypeScript", "Forecasting", "Quant"],
       "categories": ["Hackathons & Quant", "AI & ML"],
       "url": "https://github.com/olexamatej/second-foundation-quant"
     },
@@ -108,7 +108,7 @@
       "id": "bsec-2026",
       "name": "bsec-2026",
       "displayName": "Multi-Agent Content Platform",
-      "description": "12-hour sprint multi-agent editorial workflow that turns a short brief into publish-ready outputs for YouTube, Instagram, and TikTok, with research enrichment and a tool-calling assistant.",
+      "description": "We built an editorial web app in 12 hours. Agents research trends and filming locations using web searches and past posts. Four editorial agents pitch, rank and revise ideas. Creators track drafts, videos and quality checks in one dashboard.",
       "technologies": ["Multi-Agent AI", "TypeScript", "Next.js"],
       "categories": ["Hackathons & Quant", "AI & ML", "Web & Apps"],
       "url": "https://github.com/olexamatej/bsec-2026"
@@ -300,7 +300,7 @@
       "description": "Personal financial management web application with gamification features. Built for BSEC hackathon CODE IT! Challenge, focused on creating engaging user experience for financial tracking.",
       "technologies": ["TypeScript", "Next.js", "tRPC", "Prisma"],
       "categories": ["Hackathons & Quant", "Web & Apps"],
-      "url": "https://github.com/TheRamsay/bsec-2025"
+      "url": "https://github.com/olexamatej/bsec-2025"
     }
   ],
   "categories": {

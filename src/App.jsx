@@ -35,13 +35,19 @@ const socialLinks = [
 ];
 
 const researchUrl = 'https://research.redhat.com/blog/research_project/llm-forensics/';
-const energyMarketUrl = 'https://github.com/olexamatej/second-foundation';
+const quantUrl = 'https://github.com/olexamatej/second-foundation-quant';
+
+function articleLink(id) {
+  const { url, readTime } = ARTICLES.find((article) => article.id === id);
+  return [`Article · ${readTime}`, url];
+}
+
 const projects = [
   {
     title: 'Latium',
     context: 'Open-source LLM forensics',
     description:
-      'I built Latium to trace, edit, and detect changes to factual knowledge in language models. It can detect edits directly from model weights without a reference model.',
+      'I’m one of the main contributors to Latium, a toolkit for tracing and editing facts in language models. I study whether those edits leave identifiable traces in the model’s weights.',
     tech: ['Python', 'PyTorch'],
     links: [
       ['GitHub', 'https://github.com/Security-FIT/Latium'],
@@ -52,11 +58,12 @@ const projects = [
     title: 'BLE Monitoring System',
     context: 'BSc thesis (grade A), EXCEL@FIT 2025',
     description:
-      'Distributed ESP32 probes passively monitor Bluetooth Low Energy traffic. I trained an MLP and a 1D CNN in PyTorch to detect BLE connection events, reaching a 96% F1 score.',
+      'I automated BLE connection detection by analyzing the timing of advertising packets. In multi-device tests, the single-interval MLP from Hujňák et al. set the baseline at 69.9% F1. My 1D CNN reached 96.3% F1 using 20 consecutive intervals.',
     tech: ['ESP32', 'PyTorch', 'C'],
     links: [
       ['GitHub', 'https://github.com/olexamatej/monitoring-bluetooth-low-energy'],
-      ['Paper', 'https://excel.fit.vutbr.cz/submissions/2025/048/48.pdf'],
+      ['EXCEL@FIT paper', 'https://excel.fit.vutbr.cz/submissions/2025/048/48.pdf'],
+      ['SantaCrypt paper', 'https://github.com/olexamatej/monitoring-bluetooth-low-energy/blob/main/santacrypt/olexa_ble_neural_networks_full_paper.pdf'],
       ['Thesis', 'https://www.vut.cz/en/students/final-thesis/detail/164339'],
       ['Dataset', 'https://github.com/hujon/ble-ard'],
     ],
@@ -68,19 +75,73 @@ const projects = [
       'I measured how security fixes shift activations in frozen Qwen models, tested attention-head controls and ran the generated Java code against H2 to evaluate steering.',
     tech: ['Qwen', 'Java', 'H2'],
     links: [
-      ['Article', '/blogs/code-model-security-repairs.html'],
+      articleLink('code-model-security-repairs'),
       ['GitHub', 'https://github.com/olexamatej/code-model-security-repairs'],
     ],
   },
   {
-    title: 'Real-Time Energy Market',
-    context: 'Second Foundation 2025, 2nd place',
+    title: 'Finger-Vein Identification',
+    context: 'Computer vision and biometrics',
     description:
-      'I built the Go backend for a real-time energy trading simulation. Our four-person team placed second at the 2025 Second Foundation hackathon.',
-    tech: ['Go', 'Concurrency'],
-    links: [['GitHub', energyMarketUrl]],
+      'We compared three models across 81 training runs on four finger-vein datasets. When we masked 40% of each scan with a single block, DeiT-Tiny ranked the correct finger first 56.2% of the time, compared with 43.5% for ConvNeXt-Femto.',
+    tech: ['Python', 'PyTorch', 'Vision Transformers'],
+    links: [
+      articleLink('finger-vein-recognition'),
+      ['GitHub', 'https://github.com/olexamatej/finger-vein-identification'],
+    ],
+  },
+  {
+    title: 'Second Foundation Quant',
+    context: 'Hackathon in Prague, 2026 · 2nd place',
+    description:
+      'Our bot forecast price spreads and placed hourly bids in a simulated electricity market. We built the Strategy Lab dashboard to review trades, compare strategies and track profit and loss.',
+    tech: ['Python', 'React', 'TypeScript'],
+    links: [
+      ['GitHub', quantUrl],
+      ['Dashboard screenshots', `${quantUrl}#dashboard-gallery`],
+    ],
   },
 ];
+
+const upcomingSpeaking = [
+  {
+    name: 'ML Prague',
+    type: 'Workshop',
+    detail: '3–5 May 2027, Prague',
+    href: 'https://www.mlprague.com/program/surgery-on-a-brain-live-patching-facts-in-llms-with-rome',
+  },
+];
+
+const llmTalks = [
+  {
+    name: 'MAIDAY',
+    type: 'Workshop',
+    detail: '4–5 November 2026, Brno',
+    href: 'https://maiday.cz/recnici/matej-olexa',
+  },
+  {
+    name: 'Cybercamp.ai',
+    type: 'Talk',
+    detail: '6 November 2026, Brno',
+    href: 'https://luma.com/cybercampai',
+  },
+  { name: 'Brno AI Meetup', type: 'AI meetup', href: 'https://www.brno.ai/en/' },
+  {
+    name: 'DevConf.cz',
+    type: 'Talk',
+    detail: 'Live-patching facts in LLMs with ROME',
+    href: 'https://www.youtube.com/watch?v=OjDOHCe53xU',
+  },
+];
+
+const santaCrypt = {
+  name: 'SantaCrypt 2025',
+  type: 'Talk',
+  detail: 'Exploiting BLE Timing Vulnerabilities with Neural Networks',
+  href: 'https://mkb.tns.cz/_archiv/2025/docs/MKB2025_program_final.pdf',
+};
+
+const speaking = [...llmTalks, santaCrypt];
 
 const experience = [
   {
@@ -89,6 +150,7 @@ const experience = [
     company: 'Security@FIT, Brno University of Technology',
     description:
       'I develop methods to detect knowledge edits made with ROME and MEMIT as part of the LLM Forensics project with Red Hat Research.',
+    talks: llmTalks,
     tags: ['LLM forensics', 'PyTorch', 'Research'],
     highlight: <TaiwanTrip />,
   },
@@ -104,40 +166,17 @@ const experience = [
     period: '09.2023 — 08.2025',
     role: 'BLE Security Researcher',
     company: 'Security@FIT',
-    description:
-      'I co-developed a distributed ESP32 monitoring system and trained neural networks to detect BLE connection events from passive advertising data. Our work earned Professional Recognition at EXCEL@FIT 2025, and I presented it at SantaCrypt 2025.',
+    description: (
+      <>
+        I co-developed a distributed ESP32 monitoring system and trained neural networks to detect BLE connections through packet timing analysis. I won the{' '}
+        <PortfolioLink href="https://excel.fit.vutbr.cz/2025/vysledky/#oceneni-odbornou-verejnosti-cena-jiriho-kunovskeho">
+          Jiří Kunovský Award
+        </PortfolioLink>{' '}
+        at EXCEL@FIT 2025 for this work. We’re preparing a journal paper on our findings.
+      </>
+    ),
+    talks: [santaCrypt],
     tags: ['BLE', 'Embedded systems', 'Machine learning'],
-  },
-];
-
-const upcomingSpeaking = [
-  {
-    name: 'ML Prague',
-    type: 'Workshop',
-    detail: '3–5 May 2027, Prague',
-    href: 'https://www.mlprague.com/program/surgery-on-a-brain-live-patching-facts-in-llms-with-rome',
-  },
-];
-
-const speaking = [
-  {
-    name: 'MAIDAY',
-    type: 'Workshop',
-    detail: '4–5 November 2026, Brno',
-    href: 'https://maiday.cz/',
-  },
-  {
-    name: 'Cybercamp.ai',
-    type: 'Talk',
-    detail: '6 November 2026, Brno',
-    href: 'https://cybercamp.ai/',
-  },
-  { name: 'SantaCrypt 2025', type: 'Talk', href: 'https://mkb.tns.cz/index.short.html.en' },
-  { name: 'Brno AI Meetup', type: 'AI meetup', href: 'https://www.brno.ai/en/' },
-  {
-    name: 'DevConf.cz',
-    type: 'Developer conference',
-    href: 'https://research.redhat.com/blog/2026/06/11/devconf-cz-research-related-highlights/',
   },
 ];
 
@@ -145,43 +184,50 @@ const competitions = [
   {
     name: 'Second Foundation Quant Hackathon 2026',
     result: '2nd place',
-    href: 'https://github.com/olexamatej/second-foundation-quant',
+    detail: 'A trading bot that used wind, solar and demand forecasts to bid in hourly electricity auctions.',
+    href: quantUrl,
   },
-  { name: 'Second Foundation 2025', result: '2nd place', href: energyMarketUrl },
+  {
+    name: 'Second Foundation 2025',
+    result: '2nd place',
+    detail: 'We built the Go backend for Galactic Exchange. It matches orders and streams live order book updates.',
+    href: 'https://github.com/olexamatej/second-foundation',
+  },
   {
     name: 'Qminers',
     result: '5th / 61',
-    detail: 'Algorithmic trading & quant hackathon',
-    href: 'https://arena.qminers.com/',
+    detail: 'We built an order book simulator to test market-making strategies at different queue positions.',
+    href: 'https://github.com/olexamatej/qminers-templated',
   },
   {
     name: 'Codex Hackathon',
     result: '8th / 80',
+    detail: 'AuraKeeper reproduces runtime errors in a sandbox, generates patches and tests each fix.',
     href: 'https://github.com/olexamatej/aurakeeper',
   },
   {
     name: 'CyberApocalypse CTF 2025',
     result: 'Top 2.1% globally',
-    detail: '166th / 8,130, Team MVP',
+    detail: 'Team MVP, 166th of 8,130 teams. I wrote up my solution to the Contractor challenge.',
     href: '/blogs/contractor.html',
   },
   {
     name: 'BSEC 2026',
     result: '1st place',
-    detail: 'BUT hackathon',
+    detail: 'We built a web app for creators with multi-agent editorial workflows. Agents analyze past posts, research web trends and verify filming locations. Four agents then pitch, rank and revise ideas for YouTube, Instagram and TikTok.',
     href: 'https://github.com/olexamatej/bsec-2026',
   },
   {
     name: 'BSEC 2025',
     result: '1st place',
-    detail: 'BUT hackathon',
-    href: 'https://github.com/TheRamsay/bsec-2025',
+    detail: 'A budgeting app where a virtual flower grows as you save toward each goal.',
+    href: 'https://github.com/olexamatej/bsec-2025',
   },
   {
-    name: 'Rakathon',
+    name: 'Rakathon 2026',
     result: '2nd in category',
-    detail: 'Nationwide AI hackathon against cancer, October 2026',
-    href: 'https://www.rakathon.cz/',
+    detail: 'PillGaze helps oncology patients share their medication lists with doctors for review.',
+    href: 'https://github.com/olexamatej/rakathon',
   },
 ];
 
@@ -234,36 +280,13 @@ function App() {
             On this page
           </span>
           <div className="section-jump-links">
-            <a href="#work">Selected work</a>
             <a href="#experience">Experience</a>
-            <a href="#writing">Writing</a>
+            <a href="#work">Selected work</a>
             <a href="#elsewhere">Talks &amp; competitions</a>
           </div>
         </nav>
 
-        <section className="section page-shell" id="work">
-          <SectionHeading
-            title="Selected work"
-            description="Open-source research and competition projects."
-          />
-
-          <div className="project-grid">
-            {projects.map((project) => (
-              <ProjectCard key={project.title} {...project} />
-            ))}
-          </div>
-
-          <div className="section-links">
-            <a className="inline-link" href="/index-projects.html">
-              All projects <ArrowUpRight size={17} />
-            </a>
-            <a className="inline-link" href="/writeups.html#ctf-collections">
-              CTF writeups <ArrowUpRight size={17} />
-            </a>
-          </div>
-        </section>
-
-        <section className="section section-rule page-shell" id="experience">
+        <section className="section page-shell" id="experience">
           <SectionHeading title="Experience" />
 
           <div className="experience-layout">
@@ -287,23 +310,24 @@ function App() {
           </div>
         </section>
 
-        <section className="section section-rule page-shell" id="writing">
-          <SectionHeading title="Selected writing" />
-          <div className="overview-writing">
-            {ARTICLES.filter((article) => article.featured).map((article) => (
-              <a href={article.url} key={article.id}>
-                <span className="card-kicker">{article.category}</span>
-                <h3>{article.title}</h3>
-                <span className="writing-meta">
-                  <span>{article.date}</span>
-                  <span>{article.readTime}</span>
-                </span>
-              </a>
+        <section className="section section-rule page-shell" id="work">
+          <SectionHeading
+            title="Selected work"
+            description="Open-source research and competition projects."
+          />
+
+          <div className="project-grid">
+            {projects.map((project) => (
+              <ProjectCard key={project.title} {...project} />
             ))}
           </div>
-          <div className="section-links">
+
+          <div className="section-links" id="writing">
+            <a className="inline-link" href="/index-projects.html">
+              All projects <ArrowUpRight size={17} />
+            </a>
             <a className="inline-link" href="/writeups.html">
-              All articles and writeups <ArrowUpRight size={17} />
+              All articles and CTF writeups <ArrowUpRight size={17} />
             </a>
           </div>
         </section>
@@ -441,7 +465,7 @@ function ProjectCard({ title, description, context, tech, links }) {
   );
 }
 
-function ExperienceItem({ period, role, company, description, tags, highlight }) {
+function ExperienceItem({ period, role, company, description, talks, tags, highlight }) {
   return (
     <article className="experience-item">
       <div className="timeline-marker" />
@@ -450,6 +474,17 @@ function ExperienceItem({ period, role, company, description, tags, highlight })
         <h3>{role}</h3>
         <h4>{company}</h4>
         <p>{description}</p>
+        {talks && (
+          <p className="experience-talks">
+            Presented at{' '}
+            {talks.map(({ name, href }, index) => (
+              <React.Fragment key={name}>
+                {index > 0 && (index === talks.length - 1 ? ' and ' : ', ')}
+                <PortfolioLink href={href}>{name}</PortfolioLink>
+              </React.Fragment>
+            ))}.
+          </p>
+        )}
         <div className="tag-row">
           {tags.map((tag) => <span key={tag}>{tag}</span>)}
         </div>

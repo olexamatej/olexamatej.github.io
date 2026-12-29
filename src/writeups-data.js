@@ -2,7 +2,6 @@ export const ARTICLES = [
   {
     id: 'finger-vein-recognition',
     title: 'When Vision Transformers Help Finger-Vein Recognition',
-    featured: true,
     description:
       'What 81 training runs revealed about pretraining, tokenization, occlusion, and unknown-finger rejection in CNNs and vision transformers.',
     date: 'November 2026',
@@ -13,7 +12,6 @@ export const ARTICLES = [
   {
     id: 'code-model-security-repairs',
     title: 'What Changes Inside a Code Model After a Security Fix?',
-    featured: true,
     description:
       'Comparing internal activations, yes/no verdicts, attention-head patching, and executable Java/H2 steering in frozen Qwen code models.',
     date: 'November 2026',
@@ -34,7 +32,6 @@ export const ARTICLES = [
   {
     id: 'contractor',
     title: 'The Contractor',
-    featured: true,
     description:
       'Stack pointer corruption used to bypass canaries in a hardened 64-bit binary.',
     date: 'May 2025',

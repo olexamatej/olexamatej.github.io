@@ -17,7 +17,7 @@ The alternative launcher `./scripts/run-local.sh` installs missing dependencies 
 
 | URL | Entry point | Content |
 | --- | --- | --- |
-| `/` | `src/main.jsx` | `src/App.jsx` holds selected work, experience and events. Featured writing comes from the article catalog. |
+| `/` | `src/main.jsx` | `src/App.jsx` holds experience, selected work and events. Project links use the article catalog for reading times and URLs. |
 | `/index-projects.html` | `src/projects-main.jsx` | `src/Projects.jsx` filters the archive defined in `projects-config.json`. See [PROJECTS.md](PROJECTS.md). |
 | `/writeups.html` | `src/writeups-main.jsx` | `src/Writeups.jsx` routes between the landing page and the Markdown reader. |
 | `/index-blogs.html` | `src/writeups-main.jsx` | Legacy entry for the same archive, with the canonical URL set to `/writeups.html`. |
@@ -26,7 +26,7 @@ The React pages share `src/SiteChrome.jsx` and `src/index.css`. Only the writing
 
 ## Writing
 
-Edit `ARTICLES` and `REPOS` in `src/writeups-data.js` to control which articles and challenges are published. The archive derives its counts from those lists. Use `featured: true` to include an article on the homepage.
+Edit `ARTICLES` and `REPOS` in `src/writeups-data.js` to control which articles and challenges are published. The archive derives its counts from those lists. Use `articleLink(id)` in a homepage project’s links to include the related article and its reading time.
 
 - Standalone articles live in `blogs/*.html`. They use `blogs/styles.css`, Quarto libraries in `blogs/site_libs/` and local figures in `blogs/finger-vein-recognition/`. The staging script copies the stylesheet and libraries to the site root. Add any new figure directories to that script.
 - Writeups live in `blogs/_includes/<id>.md`. The reader fetches one file at a time and uses `src/codeHighlight.js` for fenced code. The collection list is at `/writeups.html#ctf-collections`. A reader link looks like `/writeups.html?repo=picoctf&writeup=picoctf-caas`.
