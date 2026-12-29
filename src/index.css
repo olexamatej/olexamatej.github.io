@@ -1880,6 +1880,11 @@ main,
   margin-top: 10px;
 }
 
+.experience-content p strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .experience-content p a {
   color: var(--purple-bright);
   text-decoration: underline;
@@ -1896,14 +1901,14 @@ main,
   margin-top: 22px;
 }
 
-.research-trip {
+.experience-highlight {
   margin-top: 24px;
   padding: clamp(14px, 2vw, 24px);
   border: 1px solid var(--line);
   background: var(--surface);
 }
 
-.research-trip h4 {
+.experience-highlight h4 {
   margin: 8px 0;
   color: var(--text);
   font-family: var(--font-display);
@@ -1912,16 +1917,35 @@ main,
   letter-spacing: -0.03em;
 }
 
-.research-trip-links {
+.experience-highlight-links {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
   margin-top: 16px;
 }
 
-.portfolio .research-trip-links .inline-link {
+.portfolio .experience-highlight-links .inline-link {
   max-width: 100%;
   margin-top: 0;
+}
+
+.experience-highlight.secondary {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.experience-highlight.secondary .card-kicker {
+  color: var(--muted);
+}
+
+.experience-highlight.secondary h4 {
+  margin: 4px 0;
+  font-size: clamp(17px, 1.1vw, 20px);
+}
+
+.experience-highlight.secondary .experience-highlight-links {
+  margin-top: 8px;
 }
 
 .portfolio .footer {
@@ -3105,16 +3129,16 @@ main,
     font-size: clamp(21px, 1.35vw, 26px);
   }
 
-  .research-trip {
+  .experience-highlight {
     margin-top: 16px;
     padding: 16px 18px;
   }
 
-  .research-trip h4 {
+  .experience-highlight h4 {
     font-size: clamp(19px, 1.25vw, 23px);
   }
 
-  .research-trip p {
+  .experience-highlight p {
     font-size: 14.5px;
     line-height: 1.6;
   }

@@ -148,11 +148,44 @@ const experience = [
     period: '09.2025 — now',
     role: 'LLM Security Researcher',
     company: 'Security@FIT, Brno University of Technology',
-    description:
-      'I develop methods to detect knowledge edits made with ROME and MEMIT as part of the LLM Forensics project with Red Hat Research.',
+    description: (
+      <>
+        I develop and evaluate methods for detecting ROME and MEMIT edits as part of the{' '}
+        <PortfolioLink href={researchUrl}>LLM Forensics project</PortfolioLink> with Red Hat Research.
+        I use <PortfolioLink href="https://github.com/Security-FIT/Latium">Latium</PortfolioLink> to
+        test whether patterns in a model’s weights reveal which layer was edited.
+        {' '}Our <strong>paper on detecting ROME edits</strong> is in the conference proceedings.
+      </>
+    ),
     talks: llmTalks,
-    tags: ['LLM forensics', 'PyTorch', 'Research'],
-    highlight: <TaiwanTrip />,
+    tags: ['LLM forensics', 'PyTorch', 'Model editing'],
+    highlights: [
+      {
+        context: 'Research trip — August 2026',
+        title: 'Taiwan & HITCON',
+        description: (
+          <>
+            I presented Security@FIT’s LLM security research at <strong>9 meetings</strong> in Taiwan,
+            including discussions with Taiwan AI Labs, Panasonic Cybersecurity Lab and Academia Sinica.
+            I also attended HITCON.
+          </>
+        ),
+        links: [
+          ['FIT BUT recap', 'https://www.fit.vut.cz/fit/press/d378139/.en'],
+          ['Czech office in Taipei', 'https://mzv.gov.cz/taipei/en/economy_and_trade/czech_researchers_strengthen.html'],
+        ],
+      },
+      {
+        context: 'Museum exhibition & book — September 2026',
+        secondary: true,
+        title: 'Cybersecurity for Everyone',
+        description:
+          'I helped develop the authentication section of the exhibition at the Technical Museum in Brno (TMB), explaining how security keys and fingerprints work. I also co-authored the accompanying book.',
+        links: [
+          ['View museum exhibition', 'https://www.tmbrno.cz/akce/kyberbezpecnost-pro-kazdeho-aneb-jak-chranit-sebe-a-sve-blizke/'],
+        ],
+      },
+    ],
   },
   {
     period: '04.2025 — 12.2025',
@@ -465,7 +498,7 @@ function ProjectCard({ title, description, context, tech, links }) {
   );
 }
 
-function ExperienceItem({ period, role, company, description, talks, tags, highlight }) {
+function ExperienceItem({ period, role, company, description, talks, tags, highlights }) {
   return (
     <article className="experience-item">
       <div className="timeline-marker" />
@@ -488,35 +521,31 @@ function ExperienceItem({ period, role, company, description, talks, tags, highl
         <div className="tag-row">
           {tags.map((tag) => <span key={tag}>{tag}</span>)}
         </div>
-        {highlight}
+        {highlights?.map((item) => (
+          <ExperienceHighlight key={item.title} {...item} />
+        ))}
       </div>
     </article>
   );
 }
 
-function TaiwanTrip() {
+function ExperienceHighlight({ context, title, description, links, secondary }) {
+  const titleId = React.useId();
+
   return (
-    <section className="research-trip" aria-labelledby="taiwan-title">
-      <span className="card-kicker">Research trip — August 2026</span>
-      <h4 id="taiwan-title">Taiwan & HITCON</h4>
-      <p>
-        I represented Security@FIT on a research trip to Taiwan, attending HITCON
-        and sharing my LLM security research with universities and labs including
-        Taiwan AI Labs, Panasonic Cybersecurity Lab, and Academia Sinica.
-      </p>
-      <div className="research-trip-links">
-        <PortfolioLink
-          className="inline-link"
-          href="https://www.fit.vut.cz/fit/press/d378139/.en"
-        >
-          FIT BUT recap <ArrowUpRight size={15} />
-        </PortfolioLink>
-        <PortfolioLink
-          className="inline-link"
-          href="https://mzv.gov.cz/taipei/en/economy_and_trade/czech_researchers_strengthen.html"
-        >
-          Czech office in Taipei <ArrowUpRight size={15} />
-        </PortfolioLink>
+    <section
+      className={secondary ? 'experience-highlight secondary' : 'experience-highlight'}
+      aria-labelledby={titleId}
+    >
+      <span className="card-kicker">{context}</span>
+      <h4 id={titleId}>{title}</h4>
+      <p>{description}</p>
+      <div className="experience-highlight-links">
+        {links.map(([label, href]) => (
+          <PortfolioLink key={href} className="inline-link" href={href}>
+            {label} <ArrowUpRight size={15} />
+          </PortfolioLink>
+        ))}
       </div>
     </section>
   );
