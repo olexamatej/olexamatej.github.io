@@ -262,6 +262,12 @@ const competitions = [
     detail: 'PillGaze helps oncology patients share their medication lists with doctors for review.',
     href: 'https://github.com/olexamatej/rakathon',
   },
+  {
+    name: 'CyberHeroes Academy 2025',
+    result: 'Record score',
+    detail: 'I was a SOC analyst in Binary Confidence’s live defense exercise. Our seven-person blue team was the first to beat the red team and earned the highest score in Academy history.',
+    href: 'https://cyberheroesacademy.eu/event/1272/',
+  },
 ];
 
 function App() {
